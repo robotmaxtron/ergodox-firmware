@@ -1,9 +1,12 @@
 /* ----------------------------------------------------------------------------
- * ergoDOX : controller: Teensy 2.0 specific code
+ * ergoDOX : controller: Adafruit ItsyBitsy 32u4 specific code
  * ----------------------------------------------------------------------------
- * Copyright (c) 2012 Ben Blazak <benblazak.dev@gmail.com>
+ * Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
  * Released under The MIT License (MIT) (see "license.md")
- * Project located at <https://github.com/benblazak/ergodox-firmware>
+ * Project located at <https://github.com/robotmaxtron/ergodox-firmware>
+ *
+ * Board: Adafruit ItsyBitsy 32u4 - 5V 16MHz
+ * Reference: https://github.com/adafruit/Adafruit-ItsyBitsy-32u4-PCB
  * ------------------------------------------------------------------------- */
 
 
@@ -17,19 +20,19 @@
 #include "../../../lib/twi.h"
 #include "../options.h"
 #include "../matrix.h"
-#include "./teensy-2-0--functions.h"
-#include "./teensy-2-0--led.h"
+#include "./itsybitsy_32u4--functions.h"
+#include "./itsybitsy_32u4--led.h"
 
 // ----------------------------------------------------------------------------
 
 // check options
-#if  (TEENSY__DRIVE_ROWS && TEENSY__DRIVE_COLUMNS)	\
- || !(TEENSY__DRIVE_ROWS || TEENSY__DRIVE_COLUMNS)
+#if  (ITSYBITSY__DRIVE_ROWS && ITSYBITSY__DRIVE_COLUMNS)	\
+ || !(ITSYBITSY__DRIVE_ROWS || ITSYBITSY__DRIVE_COLUMNS)
 	#error "See 'Pin drive direction' in 'options.h'"
 #endif
 // ----------------------------------------------------------------------------
 
-// processor frequency (from <http://www.pjrc.com/teensy/prescaler.html>)
+// processor frequency (ItsyBitsy 32u4 runs at 16MHz)
 #define  CPU_PRESCALE(n)  (CLKPR = 0x80, CLKPR = (n))
 #define  CPU_16MHz        0x00
 #define  CPU_8MHz         0x01
@@ -49,7 +52,7 @@
  *   movable, and either are referenced explicitly or have macros defined for
  *   them elsewhere.
  * - note: if you change pin assignments, please be sure to update
- *   "teensy-2-0.md", and the '.svg' circuit diagram.
+ *   "itsybitsy_32u4.md", and the '.svg' circuit diagram.
  */
 
 // --- unused
@@ -80,47 +83,47 @@
 #define  SET    |=
 #define  CLEAR  &=~
 
-#define  _teensypin_write(register, operation, pin_letter, pin_number)	\
+#define  _itsypin_write(register, operation, pin_letter, pin_number)	\
 	do {								\
 		((register##pin_letter) operation (1<<(pin_number)));	\
 		_delay_us(1);  /* allow pins time to stabilize */	\
 	} while(0)
-#define  teensypin_write(register, operation, pin)	\
-	_teensypin_write(register, operation, pin)
+#define  itsypin_write(register, operation, pin)	\
+	_itsypin_write(register, operation, pin)
 
-#define  _teensypin_read(pin_letter, pin_number)	\
+#define  _itsypin_read(pin_letter, pin_number)	\
 	((PIN##pin_letter) & (1<<(pin_number)))
-#define  teensypin_read(pin)	\
-	_teensypin_read(pin)
+#define  itsypin_read(pin)	\
+	_itsypin_read(pin)
 
-#define  teensypin_write_all_unused(register, operation)		\
+#define  itsypin_write_all_unused(register, operation)		\
 	do {								\
-		teensypin_write(register, operation, UNUSED_0);		\
-		teensypin_write(register, operation, UNUSED_1);		\
-		teensypin_write(register, operation, UNUSED_2);		\
-		teensypin_write(register, operation, UNUSED_3);		\
-		teensypin_write(register, operation, UNUSED_4); }	\
+		itsypin_write(register, operation, UNUSED_0);		\
+		itsypin_write(register, operation, UNUSED_1);		\
+		itsypin_write(register, operation, UNUSED_2);		\
+		itsypin_write(register, operation, UNUSED_3);		\
+		itsypin_write(register, operation, UNUSED_4); }	\
 	while(0)
 
-#define  teensypin_write_all_row(register, operation)		\
+#define  itsypin_write_all_row(register, operation)		\
 	do {							\
-		teensypin_write(register, operation, ROW_0);	\
-		teensypin_write(register, operation, ROW_1);	\
-		teensypin_write(register, operation, ROW_2);	\
-		teensypin_write(register, operation, ROW_3);	\
-		teensypin_write(register, operation, ROW_4);	\
-		teensypin_write(register, operation, ROW_5); }	\
+		itsypin_write(register, operation, ROW_0);	\
+		itsypin_write(register, operation, ROW_1);	\
+		itsypin_write(register, operation, ROW_2);	\
+		itsypin_write(register, operation, ROW_3);	\
+		itsypin_write(register, operation, ROW_4);	\
+		itsypin_write(register, operation, ROW_5); }	\
 	while(0)
 
-#define  teensypin_write_all_column(register, operation)		\
+#define  itsypin_write_all_column(register, operation)		\
 	do {								\
-		teensypin_write(register, operation, COLUMN_7);		\
-		teensypin_write(register, operation, COLUMN_8);		\
-		teensypin_write(register, operation, COLUMN_9);		\
-		teensypin_write(register, operation, COLUMN_A);		\
-		teensypin_write(register, operation, COLUMN_B);		\
-		teensypin_write(register, operation, COLUMN_C);		\
-		teensypin_write(register, operation, COLUMN_D); }	\
+		itsypin_write(register, operation, COLUMN_7);		\
+		itsypin_write(register, operation, COLUMN_8);		\
+		itsypin_write(register, operation, COLUMN_9);		\
+		itsypin_write(register, operation, COLUMN_A);		\
+		itsypin_write(register, operation, COLUMN_B);		\
+		itsypin_write(register, operation, COLUMN_C);		\
+		itsypin_write(register, operation, COLUMN_D); }	\
 	while(0)
 
 
@@ -130,32 +133,32 @@
 #define  update_rows_for_column(matrix, column)				\
 	do {								\
 		/* set column low (set as output) */			\
-		teensypin_write(DDR, SET, COLUMN_##column);		\
+		itsypin_write(DDR, SET, COLUMN_##column);		\
 		/* read rows 0..5 and update matrix */			\
-		matrix[0x0][0x##column] = ! teensypin_read(ROW_0);	\
-		matrix[0x1][0x##column] = ! teensypin_read(ROW_1);	\
-		matrix[0x2][0x##column] = ! teensypin_read(ROW_2);	\
-		matrix[0x3][0x##column] = ! teensypin_read(ROW_3);	\
-		matrix[0x4][0x##column] = ! teensypin_read(ROW_4);	\
-		matrix[0x5][0x##column] = ! teensypin_read(ROW_5);	\
+		matrix[0x0][0x##column] = ! itsypin_read(ROW_0);	\
+		matrix[0x1][0x##column] = ! itsypin_read(ROW_1);	\
+		matrix[0x2][0x##column] = ! itsypin_read(ROW_2);	\
+		matrix[0x3][0x##column] = ! itsypin_read(ROW_3);	\
+		matrix[0x4][0x##column] = ! itsypin_read(ROW_4);	\
+		matrix[0x5][0x##column] = ! itsypin_read(ROW_5);	\
 		/* set column hi-Z (set as input) */			\
-		teensypin_write(DDR, CLEAR, COLUMN_##column);		\
+		itsypin_write(DDR, CLEAR, COLUMN_##column);		\
 	} while(0)
 
 #define  update_columns_for_row(matrix, row)				\
 	do {								\
 		/* set row low (set as output) */			\
-		teensypin_write(DDR, SET, ROW_##row);			\
+		itsypin_write(DDR, SET, ROW_##row);			\
 		/* read columns 7..D and update matrix */		\
-		matrix[0x##row][0x7] = ! teensypin_read(COLUMN_7);	\
-		matrix[0x##row][0x8] = ! teensypin_read(COLUMN_8);	\
-		matrix[0x##row][0x9] = ! teensypin_read(COLUMN_9);	\
-		matrix[0x##row][0xA] = ! teensypin_read(COLUMN_A);	\
-		matrix[0x##row][0xB] = ! teensypin_read(COLUMN_B);	\
-		matrix[0x##row][0xC] = ! teensypin_read(COLUMN_C);	\
-		matrix[0x##row][0xD] = ! teensypin_read(COLUMN_D);	\
+		matrix[0x##row][0x7] = ! itsypin_read(COLUMN_7);	\
+		matrix[0x##row][0x8] = ! itsypin_read(COLUMN_8);	\
+		matrix[0x##row][0x9] = ! itsypin_read(COLUMN_9);	\
+		matrix[0x##row][0xA] = ! itsypin_read(COLUMN_A);	\
+		matrix[0x##row][0xB] = ! itsypin_read(COLUMN_B);	\
+		matrix[0x##row][0xC] = ! itsypin_read(COLUMN_C);	\
+		matrix[0x##row][0xD] = ! itsypin_read(COLUMN_D);	\
 		/* set row hi-Z (set as input) */			\
-		teensypin_write(DDR, CLEAR, ROW_##row);			\
+		itsypin_write(DDR, CLEAR, ROW_##row);			\
 	} while(0)
 
 // ----------------------------------------------------------------------------
@@ -163,7 +166,7 @@
 /* returns
  * - success: 0
  */
-uint8_t teensy_init(void) {
+uint8_t itsybitsy_init(void) {
 	// CPU speed : should match F_CPU in makefile
 	#if F_CPU != 16000000
 		#error "Expecting different CPU frequency"
@@ -179,7 +182,7 @@ uint8_t teensy_init(void) {
 	DDRB  &= ~(1<<4);  // set B(4) as input
 	PORTB &= ~(1<<4);  // set B(4) internal pull-up disabled
 
-	// keyboard LEDs (see "PWM on ports OC1(A|B|C)" in "teensy-2-0.md")
+	// keyboard LEDs (see "PWM on ports OC1(A|B|C)" in "itsybitsy_32u4.md")
 	_kb_led_all_off();  // (just to put the pins in a known state)
 	TCCR1A  = 0b10101001;  // set and configure fast PWM
 	TCCR1B  = 0b00001001;  // set and configure fast PWM
@@ -188,18 +191,18 @@ uint8_t teensy_init(void) {
 	twi_init();  // on pins D(1,0)
 
 	// unused pins
-	teensypin_write_all_unused(DDR, CLEAR); // set as input
-	teensypin_write_all_unused(PORT, SET);  // set internal pull-up enabled
+	itsypin_write_all_unused(DDR, CLEAR); // set as input
+	itsypin_write_all_unused(PORT, SET);  // set internal pull-up enabled
 
 	// rows and columns
-	teensypin_write_all_row(DDR, CLEAR);     // set as input (hi-Z)
-	teensypin_write_all_column(DDR, CLEAR);  // set as input (hi-Z)
-	#if TEENSY__DRIVE_ROWS
-		teensypin_write_all_row(PORT, CLEAR);   // pull-up disabled
-		teensypin_write_all_column(PORT, SET);  // pull-up enabled
-	#elif TEENSY__DRIVE_COLUMNS
-		teensypin_write_all_row(PORT, SET);       // pull-up enabled
-		teensypin_write_all_column(PORT, CLEAR);  // pull-up disabled
+	itsypin_write_all_row(DDR, CLEAR);     // set as input (hi-Z)
+	itsypin_write_all_column(DDR, CLEAR);  // set as input (hi-Z)
+	#if ITSYBITSY__DRIVE_ROWS
+		itsypin_write_all_row(PORT, CLEAR);   // pull-up disabled
+		itsypin_write_all_column(PORT, SET);  // pull-up enabled
+	#elif ITSYBITSY__DRIVE_COLUMNS
+		itsypin_write_all_row(PORT, SET);       // pull-up enabled
+		itsypin_write_all_column(PORT, CLEAR);  // pull-up disabled
 	#endif
 
 	return 0;  // success
@@ -212,15 +215,15 @@ uint8_t teensy_init(void) {
 	#error "Expecting different keyboard dimensions"
 #endif
 
-uint8_t teensy_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
-	#if TEENSY__DRIVE_ROWS
+uint8_t itsybitsy_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
+	#if ITSYBITSY__DRIVE_ROWS
 		update_columns_for_row(matrix, 0);
 		update_columns_for_row(matrix, 1);
 		update_columns_for_row(matrix, 2);
 		update_columns_for_row(matrix, 3);
 		update_columns_for_row(matrix, 4);
 		update_columns_for_row(matrix, 5);
-	#elif TEENSY__DRIVE_COLUMNS
+	#elif ITSYBITSY__DRIVE_COLUMNS
 		update_rows_for_column(matrix, 7);
 		update_rows_for_column(matrix, 8);
 		update_rows_for_column(matrix, 9);

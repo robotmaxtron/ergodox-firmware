@@ -1,12 +1,12 @@
 /* ----------------------------------------------------------------------------
- * Very simple Teensy 2.0 TWI library : code
+ * Very simple Adafruit ItsyBitsy 32u4 TWI library : code
  *
  * - This is mostly straight from the datasheet, section 20.6.6, figure 20-11
  *   (the code example in C), and section 20.8.1, figure 20-12
  * - Also see the documentation for `<util/twi.h>` at
  *   <http://www.nongnu.org/avr-libc/user-manual/group__util__twi.html#ga8d3aca0acc182f459a51797321728168>
  *
- * Some other (more complete) TWI libraries for the Teensy 2.0 (and other Atmel
+ * Some other (more complete) TWI libraries for the Adafruit ItsyBitsy 32u4 (and other Atmel
  * processors):
  * - [i2cmaster] (http://homepage.hispeed.ch/peterfleury/i2cmaster.zip)
  *   - written by [peter-fleury] (http://homepage.hispeed.ch/peterfleury/)
@@ -15,20 +15,20 @@
  *   - look for an older version if you need one that doesn't depend on all the
  *     other Arduino stuff
  * ----------------------------------------------------------------------------
- * Copyright (c) 2012 Ben Blazak <benblazak.dev@gmail.com>
+ * Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
  * Released under The MIT License (MIT) (see "license.md")
- * Project located at <https://github.com/benblazak/ergodox-firmware>
+ * Project located at <https://github.com/robotmaxtron/ergodox-firmware>
  * ------------------------------------------------------------------------- */
 
 
 // ----------------------------------------------------------------------------
 // conditional compile
-#if MAKEFILE_BOARD == teensy-2-0
+#if MAKEFILE_BOARD == itsybitsy_32u4
 // ----------------------------------------------------------------------------
 
 
 #include <util/twi.h>
-#include "./teensy-2-0.h"
+#include "./itsybitsy_32u4.h"
 
 // ----------------------------------------------------------------------------
 

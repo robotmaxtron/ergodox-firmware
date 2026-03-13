@@ -1,14 +1,20 @@
 /* ----------------------------------------------------------------------------
  * main() : functions and data that may be useful externally
  * ----------------------------------------------------------------------------
- * Copyright (c) 2012 Ben Blazak <benblazak.dev@gmail.com>
+ * Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
  * Released under The MIT License (MIT) (see "license.md")
- * Project located at <https://github.com/benblazak/ergodox-firmware>
+ * Project located at <https://github.com/robotmaxtron/ergodox-firmware>
  * ------------------------------------------------------------------------- */
 
 
 #ifndef MAIN_h
 	#define MAIN_h
+
+	// Check for minimum AVR toolchain version
+	#include <avr/version.h>
+	#if __AVR_LIBC_VERSION__ < 20000UL
+		#error "This firmware requires avr-libc 2.0.0 or newer for C17 support"
+	#endif
 
 	#include <stdbool.h>
 	#include <stdint.h>

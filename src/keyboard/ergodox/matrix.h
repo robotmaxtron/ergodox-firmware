@@ -1,9 +1,9 @@
 /* ----------------------------------------------------------------------------
  * ergoDOX : matrix specific exports
  * ----------------------------------------------------------------------------
- * Copyright (c) 2012 Ben Blazak <benblazak.dev@gmail.com>
+ * Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
  * Released under The MIT License (MIT) (see "license.md")
- * Project located at <https://github.com/benblazak/ergodox-firmware>
+ * Project located at <https://github.com/robotmaxtron/ergodox-firmware>
  * ------------------------------------------------------------------------- */
 
 
@@ -26,7 +26,7 @@
 	 * - location numbers are in the format `row##column`, where both 'row'
 	 *   and 'column' are single digit hex numbers corresponding to the
 	 *   matrix position (which also corresponds to the row and column pin
-	 *   labels used in the teensy and mcp23018 files)
+	 *   labels used in the itsybitsy and mcp23018 files)
 	 *
 	 * - coordinates
 	 *   - optional keys

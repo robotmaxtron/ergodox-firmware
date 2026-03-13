@@ -7,18 +7,18 @@
 #   makefile template, mostly by removing stuff.  The copy I used was from
 #   [pjrc : usb_keyboard] (http://pjrc.com/teensy/usb_keyboard.zip).
 # -----------------------------------------------------------------------------
-# Copyright (c) 2012 Ben Blazak <benblazak.dev@gmail.com>
+# Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
 # Released under The MIT License (MIT) (see "license.md")
-# Project located at <https://github.com/benblazak/ergodox-firmware>
+# Project located at <https://github.com/robotmaxtron/ergodox-firmware>
 # -----------------------------------------------------------------------------
 
 
 include makefile-options
 
 FORMAT := ihex        # the program binary's format
-MCU    := atmega32u4  # processor type (for teensy 2.0); must match real life
-BOARD  := teensy-2-0  # see the libraries you're using for what's available
-F_CPU  := 16000000    # processor speed, in Hz
+MCU    := atmega32u4  # processor type (for ItsyBitsy 32u4); must match real life
+BOARD  := itsybitsy_32u4  # see the libraries you're using for what's available
+F_CPU  := 16000000    # processor speed, in Hz (ItsyBitsy 32u4 5V 16MHz)
 
 # firmware stuff
 SRC  := $(wildcard *.c)
@@ -41,9 +41,7 @@ SRC += $(wildcard keyboard/$(KEYBOARD)/layout/$(LAYOUT)*.c)
 SRC += $(wildcard lib/*.c)
 SRC += $(wildcard lib/*/*.c)
 SRC += $(wildcard lib/*/*/*.c)
-SRC += $(wildcard lib-other/*.c)
-SRC += $(wildcard lib-other/*/*.c)
-SRC += $(wildcard lib-other/*/*/*.c)
+SRC += $(wildcard lib/*/*/*/*.c)
 
 OBJ = $(SRC:%.c=%.o)
 
@@ -60,12 +58,19 @@ CFLAGS += -DMAKEFILE_KEYBOARD_LAYOUT='$(strip $(LAYOUT))'
 CFLAGS += -DMAKEFILE_DEBOUNCE_TIME='$(strip $(DEBOUNCE_TIME))'
 CFLAGS += -DMAKEFILE_LED_BRIGHTNESS='$(strip $(LED_BRIGHTNESS))'
 # . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
-CFLAGS += -std=gnu99  # use C99 plus GCC extensions
+CFLAGS += -std=gnu17  # use C17 plus GCC extensions
 CFLAGS += -Os         # optimize for size
+CFLAGS += -flto       # link-time optimization for better size/performance
 # . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 CFLAGS += -Wall                # enable lots of common warnings
+CFLAGS += -Wextra              # enable extra warnings
 CFLAGS += -Wstrict-prototypes  # "warn if a function is declared or defined
 			       #   without specifying the argument types"
+CFLAGS += -Wshadow             # warn about variable shadowing
+CFLAGS += -Wundef              # warn if undefined identifier is used in #if
+CFLAGS += -Wduplicated-cond    # warn about duplicated conditions
+CFLAGS += -Wlogical-op         # warn about suspicious logical operations
+CFLAGS += -Wnull-dereference   # warn about null pointer dereferences
 # . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 CFLAGS += -fpack-struct  # "pack all structure members together without holes"
 CFLAGS += -fshort-enums  # "allocate to an 'enum' type only as many bytes as it
@@ -82,6 +87,8 @@ LDFLAGS := -Wl,-Map=$(strip $(TARGET)).map,--cref  # generate a link map, with
 						   #   a cross reference table
 LDFLAGS += -Wl,--relax        # for some linker optimizations
 LDFLAGS += -Wl,--gc-sections  # discard unused functions and data
+LDFLAGS += -flto              # link-time optimization (must match CFLAGS)
+LDFLAGS += -Wl,--print-memory-usage  # show memory usage at link time
 # . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 # . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 GENDEPFLAGS += -MMD -MP -MF $@.dep  # generate dependency files
@@ -112,7 +119,7 @@ all: $(TARGET).hex $(TARGET).eep
 	$(SIZE) --target=$(FORMAT) $(TARGET).eep
 	@echo
 	@echo 'you can load "$(TARGET).hex" and "$(TARGET).eep" onto the'
-	@echo 'Teensy using the Teensy loader'
+	@echo 'ItsyBitsy 32u4 using the Arduino IDE or avrdude'
 	@echo
 	@echo '---------------------------------------------------------------'
 	@echo

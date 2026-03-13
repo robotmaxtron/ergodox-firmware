@@ -1,18 +1,11 @@
 /* ----------------------------------------------------------------------------
 * ergoDOX layout : Workman-P (modified from the Kinesis layout)
 * -----------------------------------------------------------------------------
-* Copyright (c) 2012 Ben Blazak <benblazak.dev@gmail.com>
+* Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
 * Released under The MIT License (MIT) (see "license.md")
-* Project located at <https://github.com/benblazak/ergodox-firmware>
+* Project located at <https://github.com/robotmaxtron/ergodox-firmware>
 * -------------------------------------------------------------------------- */
 
-// TODO: there is a bug where if you hit an inverted key and a normal key, at
-// the same time, when the 6 key buffer and modifier states are sent the
-// inverted key's shift state can be used for the non-inverted key.
-// Example: hit 1 and q at the same time in workman-p, you may end up with "!Q"
-// instead of "!q".  Not sure how to fix this at present, but it may require
-// sending two frames of updates to properly denote an order (shifted in one
-// update, unshifted added in another, as though shift was released).
 
 #include <stdint.h>
 #include <stddef.h>
@@ -21,7 +14,6 @@
 #include "../../../lib/usb/usage-page/keyboard--short-names.h"
 #include "../../../lib/key-functions/public.h"
 #include "../matrix.h"
-#include "../layout.h"
 #include "../../../main.h"
 
 #define USING_WORKMAN_P // undef to use standard workman
@@ -122,10 +114,15 @@ void kbfun_fix_shifted_press_release(void) {
     default:
       // If we're not just changing the modifier, we need our true shift state.
       if (inverted_keys_pressed) {
+        uint8_t saved_count = inverted_keys_pressed;
         inverted_keys_pressed = 0;
         restore_shift_state();
+        kbfun_press_release();
+        inverted_keys_pressed = saved_count;
+        invert_shift_state();
+      } else {
+        kbfun_press_release();
       }
-      kbfun_press_release();
       return;
   }
   // We only get here if we pressed left or right shift

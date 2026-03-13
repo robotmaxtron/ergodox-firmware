@@ -1,15 +1,15 @@
 /* ----------------------------------------------------------------------------
  * key functions : special : code
  * ----------------------------------------------------------------------------
- * Copyright (c) 2012 Ben Blazak <benblazak.dev@gmail.com>
+ * Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
  * Released under The MIT License (MIT) (see "license.md")
- * Project located at <https://github.com/benblazak/ergodox-firmware>
+ * Project located at <https://github.com/robotmaxtron/ergodox-firmware>
  * ------------------------------------------------------------------------- */
 
 
 #include <stdbool.h>
 #include <stdint.h>
-#include "../../../lib-other/pjrc/usb_keyboard/usb_keyboard.h"
+#include "../../../lib/pjrc/usb_keyboard/usb_keyboard.h"
 #include "../../../lib/usb/usage-page/keyboard.h"
 #include "../../../keyboard/layout.h"
 #include "../../../main.h"

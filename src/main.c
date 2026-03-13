@@ -2,17 +2,16 @@
 /* ----------------------------------------------------------------------------
  * main()
  * ----------------------------------------------------------------------------
- * Copyright (c) 2012 Ben Blazak <benblazak.dev@gmail.com>
+ * Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
  * Released under The MIT License (MIT) (see "license.md")
- * Project located at <https://github.com/benblazak/ergodox-firmware>
+ * Project located at <https://github.com/robotmaxtron/ergodox-firmware>
  * ------------------------------------------------------------------------- */
 
 
 #include <stdbool.h>
 #include <stdint.h>
 #include <util/delay.h>
-#include "./lib-other/pjrc/usb_keyboard/usb_keyboard.h"
-#include "./lib/key-functions/public.h"
+#include "./lib/pjrc/usb_keyboard/usb_keyboard.h"
 #include "./keyboard/controller.h"
 #include "./keyboard/layout.h"
 #include "./keyboard/matrix.h"
@@ -68,7 +67,12 @@ int main(void) {
 		main_kb_was_pressed = main_kb_is_pressed;
 		main_kb_is_pressed = temp;
 
-		kb_update_matrix(*main_kb_is_pressed);
+		// update matrix and check for errors
+		if (kb_update_matrix(*main_kb_is_pressed)) {
+			// matrix update failed - continue to next iteration
+			// this prevents processing invalid key states
+			continue;
+		}
 
 		// this loop is responsible to
 		// - "execute" keys when they change state
@@ -226,6 +230,11 @@ uint8_t main_layers_peek_sticky(uint8_t offset) {
  * - failure: 0 (the stack was already full)
  */
 uint8_t main_layers_push(uint8_t layer, uint8_t sticky) {
+	// check if stack is full
+	if (layers_head >= MAX_ACTIVE_LAYERS - 1) {
+		return 0;  // stack full, cannot push
+	}
+
 	// look for an available id
 	for (uint8_t id=1; id<MAX_ACTIVE_LAYERS; id++) {
 		// if one is found

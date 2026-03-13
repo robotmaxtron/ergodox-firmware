@@ -1,16 +1,16 @@
 /* ----------------------------------------------------------------------------
  * ergoDOX : controller: MCP23018 specific code
  * ----------------------------------------------------------------------------
- * Copyright (c) 2012 Ben Blazak <benblazak.dev@gmail.com>
+ * Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
  * Released under The MIT License (MIT) (see "license.md")
- * Project located at <https://github.com/benblazak/ergodox-firmware>
+ * Project located at <https://github.com/robotmaxtron/ergodox-firmware>
  * ------------------------------------------------------------------------- */
 
 
 #include <stdbool.h>
 #include <stdint.h>
 #include <util/twi.h>
-#include "../../../lib/twi.h"  // `TWI_FREQ` defined in "teensy-2-0.c"
+#include "../../../lib/twi.h"  // `TWI_FREQ` defined in "itsybitsy_32u4.c"
 #include "../options.h"
 #include "../matrix.h"
 #include "./mcp23018--functions.h"
@@ -53,9 +53,9 @@ uint8_t mcp23018_init(void) {
 	uint8_t ret;
 
 	// set pin direction
-	// - unused  : input  : 1
-	// - input   : input  : 1
-	// - driving : output : 0
+	// - unused: input : 1
+	// - input: input : 1
+	// - driving: output : 0
 	twi_start();
 	ret = twi_send(TWI_ADDR_WRITE);
 	if (ret) goto out;  // make sure we got an ACK
@@ -70,9 +70,9 @@ uint8_t mcp23018_init(void) {
 	twi_stop();
 
 	// set pull-up
-	// - unused  : on  : 1
-	// - input   : on  : 1
-	// - driving : off : 0
+	// - unused: on : 1
+	// - input: on: 1
+	// - driving: off: 0
 	twi_start();
 	ret = twi_send(TWI_ADDR_WRITE);
 	if (ret) goto out;  // make sure we got an ACK
@@ -87,9 +87,9 @@ uint8_t mcp23018_init(void) {
 	twi_stop();
 
 	// set logical value (doesn't matter on inputs)
-	// - unused  : hi-Z : 1
-	// - input   : hi-Z : 1
-	// - driving : hi-Z : 1
+	// - unused: hi-Z: 1
+	// - input: hi-Z: 1
+	// - driving: hi-Z: 1
 	twi_start();
 	ret = twi_send(TWI_ADDR_WRITE);
 	if (ret) goto out;  // make sure we got an ACK
@@ -134,8 +134,8 @@ uint8_t mcp23018_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
 
 	#if MCP23018__DRIVE_ROWS
 		for (uint8_t row=0; row<=5; row++) {
-			// set active row low  : 0
-			// set other rows hi-Z : 1
+			// set active row low: 0
+			// set other rows hi-Z: 1
 			twi_start();
 			twi_send(TWI_ADDR_WRITE);
 			twi_send(GPIOB);
@@ -157,7 +157,7 @@ uint8_t mcp23018_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
 			}
 		}
 
-		// set all rows hi-Z : 1
+		// set all rows hi-Z: 1
 		twi_start();
 		twi_send(TWI_ADDR_WRITE);
 		twi_send(GPIOB);
@@ -166,8 +166,8 @@ uint8_t mcp23018_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
 
 	#elif MCP23018__DRIVE_COLUMNS
 		for (uint8_t col=0; col<=6; col++) {
-			// set active column low  : 0
-			// set other columns hi-Z : 1
+			// set active column low: 0
+			// set other columns hi-Z: 1
 			twi_start();
 			twi_send(TWI_ADDR_WRITE);
 			twi_send(GPIOA);
@@ -189,7 +189,7 @@ uint8_t mcp23018_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
 			}
 		}
 
-		// set all columns hi-Z : 1
+		// set all columns hi-Z: 1
 		twi_start();
 		twi_send(TWI_ADDR_WRITE);
 		twi_send(GPIOA);

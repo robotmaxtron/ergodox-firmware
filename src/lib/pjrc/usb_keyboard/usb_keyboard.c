@@ -23,6 +23,7 @@
 
 // Version 1.0: Initial Release
 // Version 1.1: Add support for Teensy 2.0
+// Version 1.2: Add support for ItsyBitsy 32u4 5V
 
 #define USB_SERIAL_PRIVATE_INCLUDE
 #include "usb_keyboard.h"
@@ -34,7 +35,7 @@
  **************************************************************************/
 
 // You can change these to give your code its own name.
-#define STR_MANUFACTURER	L"unspecified"  // TODO
+#define STR_MANUFACTURER	L"ergodox.io"
 #define STR_PRODUCT		L"ErgoDox ergonomic keyboard"
 
 
@@ -62,7 +63,9 @@
  *  Endpoint Buffer Configuration
  *
  **************************************************************************/
-#define ENDPOINT0_SIZE		32
+// USB 2.0 Full-Speed supports up to 64 bytes for control endpoint
+// Increasing from 32 to 64 improves enumeration and descriptor transfer speed
+#define ENDPOINT0_SIZE		64
 
 #define KEYBOARD_INTERFACE	0
 #define KEYBOARD_ENDPOINT	1
@@ -212,7 +215,7 @@ static const uint8_t PROGMEM config1_descriptor[CONFIG1_DESC_SIZE] = {
 	KEYBOARD_ENDPOINT | 0x80,			// bEndpointAddress
 	0x03,					// bmAttributes (0x03=intr)
 	KEYBOARD_SIZE, 0,				// wMaxPacketSize
-	10,					// bInterval
+	1,					// bInterval (1ms for faster response)
 
 	// interface descriptor, USB spec 9.6.5, page 267-269, Table 9-12
 	9,					// bLength
@@ -239,7 +242,7 @@ static const uint8_t PROGMEM config1_descriptor[CONFIG1_DESC_SIZE] = {
 	EXTRA_ENDPOINT | 0x80,			// bEndpointAddress
 	0x03,					// bmAttributes (0x03=intr)
 	EXTRA_SIZE, 0,				// wMaxPacketSize
-	10,					// bInterval
+	1,					// bInterval (1ms for faster response)
 };
 
 // If you're desperate for a little extra code memory, these strings
@@ -420,7 +423,7 @@ int8_t usb_keyboard_send(void)
 ISR(USB_GEN_vect)
 {
 	uint8_t intbits, i;  // used to declare a variable `t` as well, but it
-			     //   wasn't used ::Ben Blazak, 2012::
+			     //   wasn't used ::Max Whittingham, 2012::
 	static uint8_t div4=0;
 
         intbits = UDINT;

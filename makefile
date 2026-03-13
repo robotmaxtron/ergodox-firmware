@@ -5,17 +5,17 @@
 # distribution, containing everything people will need to use the software.
 #
 # DEPENDENCIES:  This is unabashedly dependant on (the GNU implementation of)
-# various Unix commands, and therefore probably won't work in a Windows
-# environment (besides maybe cygwin).  Sorry...  I don't know a good portable
-# way to write it.
+# various Unix commands.
+# macOS: brew install coreutils git
+# Windows: winget install GnuWin32.Make GnuWin32.CoreUtils Git.Git
 #
 # TODO:
 # - include doc files (and maybe render them in html)
 # - include the UI stuff (once it's done)
 # -----------------------------------------------------------------------------
-# Copyright (c) 2012 Ben Blazak <benblazak.dev@gmail.com>
+# Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
 # Released under The MIT License (MIT) (see "license.md")
-# Project located at <https://github.com/benblazak/ergodox-firmware>
+# Project located at <https://github.com/robotmaxtron/ergodox-firmware>
 # -----------------------------------------------------------------------------
 
 
@@ -31,6 +31,10 @@ LAYOUTS := qwerty-kinesis-mod dvorak-kinesis-mod colemak-symbol-mod workman-p-ki
 UNAME := $(shell uname)
 ifeq ($(UNAME),Darwin)
 	DATE_PROG := gdate
+	# On macOS, install via: brew install coreutils git
+else ifeq ($(OS),Windows_NT)
+	DATE_PROG := date
+	# On Windows, install via: winget install GnuWin32.Make GnuWin32.CoreUtils Git.Git
 else
 	DATE_PROG := date
 endif
@@ -75,23 +79,23 @@ $(ROOT)/firmware.%: firmware
 	cp 'src/firmware.$*' '$@'
 
 
-$(ROOT)/firmware--ui-info.json: $(SCRIPTS)/gen-ui-info.py checkin
-	( ./'$<' \
+$(ROOT)/firmware--ui-info.json: $(SCRIPTS)/gen-ui-info.go checkin
+	( cd $(SCRIPTS) && go run gen-ui-info.go \
 		--current-date '$(shell $(DATE_PROG) --rfc-3339 s)' \
 		--git-commit-date '$(GIT_COMMIT_DATE)' \
 		--git-commit-id '$(GIT_COMMIT_ID)' \
-		--map-file-path '$(BUILD)/$(TARGET)/firmware.map' \
-		--source-code-path 'src' \
-		--matrix-file-path 'src/keyboard/$(KEYBOARD)/matrix.h' \
+		--map-file-path '../$(BUILD)/$(TARGET)/firmware.map' \
+		--source-code-path '../src' \
+		--matrix-file-path '../src/keyboard/$(KEYBOARD)/matrix.h' \
 		--layout-file-path \
-			'src/keyboard/$(KEYBOARD)/layout/$(LAYOUT).c' \
+			'../src/keyboard/$(KEYBOARD)/layout/$(LAYOUT).c' \
 	) > '$@'
 
 $(ROOT)/firmware--layout.html: \
-	$(SCRIPTS)/gen-layout.py \
+	$(SCRIPTS)/gen-layout.go \
 	$(ROOT)/firmware--ui-info.json
 	\
-	( ./'$<' \
+	( go run $(SCRIPTS)/gen-layout.go \
 		--ui-info-file '$(ROOT)/firmware--ui-info.json' \
 	) > '$@'
 

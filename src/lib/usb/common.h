@@ -3,9 +3,9 @@
  *
  * See "notes from usb 2.0 spec sec 9 (usb device framework).h".
  * ----------------------------------------------------------------------------
- * Copyright (c) 2012 Ben Blazak <benblazak.dev@gmail.com>
+ * Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
  * Released under The MIT License (MIT) (see "license.md")
- * Project located at <https://github.com/benblazak/ergodox-firmware>
+ * Project located at <https://github.com/robotmaxtron/ergodox-firmware>
  * ------------------------------------------------------------------------- */
 
 
@@ -18,9 +18,9 @@
 // - spec table 9-4 (Standard Request Codes)
 #define USB_GET_STATUS         0
 #define USB_CLEAR_FEATURE      1
-// (reserved for future use):  2
+// (reserved for future use): 2
 #define USB_SET_FEATURE        3
-// (reserved for future use):  4
+// (reserved for future use): 4
 #define USB_SET_ADDRESS        5
 #define USB_GET_DESCRIPTOR     6
 #define USB_SET_DESCRIPTOR     7

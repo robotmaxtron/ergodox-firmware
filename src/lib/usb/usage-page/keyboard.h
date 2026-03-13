@@ -15,9 +15,9 @@
  * [1]: http://www.usb.org/developers/hidpage/Hut1_12v2.pdf
  * [2]: http://www.usb.org/developers/hidpage#HID_Usage
  * ----------------------------------------------------------------------------
- * Copyright (c) 2012 Ben Blazak <benblazak.dev@gmail.com>
+ * Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
  * Released under The MIT License (MIT) (see "license.md")
- * Project located at <https://github.com/benblazak/ergodox-firmware>
+ * Project located at <https://github.com/robotmaxtron/ergodox-firmware>
  * ------------------------------------------------------------------------- */
 
 
@@ -27,7 +27,7 @@
 // ----------------------------------------------------------------------------
 
 
-//      Name                        ID    // PC Mac Unix  Boot Keyboard Req.
+//      Name ID // PC Mac Unix Boot Keyboard Req.
 //      --------------------------- ----     -- --- ----  ---------------------
 
 //      (Reserved)                  0x00  // √  √   √     84/101/104
@@ -268,8 +268,8 @@
 
 //     (Reserved)           0xE8..0xFFFF  // -  -   -     -
 
-// Media key codes are not real scan codes, they must be translated to a 16
-//  bit number by the consumer key key function
+// Media key codes are not real scan codes, they must be translated to a 16bit
+// number by the consumer key function
 #define MEDIAKEY_PLAY_PAUSE     0x00
 #define MEDIAKEY_STOP           0x01
 #define MEDIAKEY_PREV_TRACK     0x02

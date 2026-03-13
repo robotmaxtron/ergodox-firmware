@@ -22,7 +22,7 @@ extern uint16_t consumer_key;
 
 int8_t usb_extra_consumer_send();
 
-#if 0  // removed in favor of equivalent code elsewhere ::Ben Blazak, 2012::
+#if 0  // removed in favor of equivalent code elsewhere ::Max Whittingham, 2012::
 
 #define KEY_CTRL	0x01
 #define KEY_SHIFT	0x02

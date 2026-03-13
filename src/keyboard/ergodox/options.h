@@ -1,9 +1,9 @@
 /* ----------------------------------------------------------------------------
  * ergoDOX : keyboard specific options
  * ----------------------------------------------------------------------------
- * Copyright (c) 2012 Ben Blazak <benblazak.dev@gmail.com>
+ * Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
  * Released under The MIT License (MIT) (see "license.md")
- * Project located at <https://github.com/benblazak/ergodox-firmware>
+ * Project located at <https://github.com/robotmaxtron/ergodox-firmware>
  * ------------------------------------------------------------------------- */
 
 
@@ -18,7 +18,7 @@
 	 *   low) and which will be inputs
 	 *
 	 * Notes
-	 * - You must set exactly one of each 'TEENSY' macro, and of each
+	 * - You must set exactly one of each 'ITSYBITSY' macro, and of each
 	 *   'MCP23018' macro
 	 * - If you are using internal diodes (inside the key switches)... then
 	 *   i don't know what to tell you.  You will set one chip to drive
@@ -26,15 +26,15 @@
 	 *   switch to check which at the moment, and i couldn't seem to find
 	 *   it online.
 	 * - If the diode cathode is towards the square solder pad, set
-	 *   #define  TEENSY__DRIVE_COLUMNS    1
-	 *   #define  MCP23018__DRIVE_COLUMNS  1
+	 *   #define  ITSYBITSY__DRIVE_COLUMNS    1
+	 *   #define  MCP23018__DRIVE_COLUMNS     1
 	 * - If the diode cathode is towards the circular solder pad, set
-	 *   #define  TEENSY__DRIVE_ROWS       1
-	 *   #define  MCP23018__DRIVE_ROWS     1
+	 *   #define  ITSYBITSY__DRIVE_ROWS       1
+	 *   #define  MCP23018__DRIVE_ROWS        1
 	 */
-	#define  TEENSY__DRIVE_ROWS       0
-	#define  TEENSY__DRIVE_COLUMNS    1
-	#define  MCP23018__DRIVE_ROWS     0
-	#define  MCP23018__DRIVE_COLUMNS  1
+	#define  ITSYBITSY__DRIVE_ROWS       0
+	#define  ITSYBITSY__DRIVE_COLUMNS    1
+	#define  MCP23018__DRIVE_ROWS        0
+	#define  MCP23018__DRIVE_COLUMNS     1
 
 #endif
