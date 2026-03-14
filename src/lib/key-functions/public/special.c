@@ -159,6 +159,52 @@ void kbfun_mediakey_press_release(void) {
 	_kbfun_mediakey_press_release(IS_PRESSED, keycode);
 }
 
+/*
+ * [name]
+ *   Tap-Hold / Dual-Role Key
+ *
+ * [description]
+ *   Act as a modifier when held, and as a regular key when tapped.
+ *   The behavior is determined by the `TAP_HOLD_TIMEOUT` constant.
+ *   Note: This implementation tracks the press time for EACH physical key.
+ */
+#define TAP_HOLD_TIMEOUT 200
+void kbfun_tap_hold(void) {
+	static uint32_t press_times[KB_ROWS][KB_COLUMNS];
+	uint8_t keycode = kb_layout_get(LAYER, ROW, COL);
+
+	// The keycode from the layout is expected to be a composite:
+	// High byte: Hold keycode (usually a modifier)
+	// Low byte: Tap keycode (regular key)
+	// However, kb_layout_get returns uint8_t.
+	// For this PoC, we will hardcode the behavior or use a lookup.
+	// In a real implementation, the layout would provide both.
+	
+	// Let's assume for this example:
+	// Hold = Left Control
+	// Tap = Escape
+	uint8_t hold_keycode = KEY_LeftControl;
+	uint8_t tap_keycode = KEY_Escape;
+
+	if (IS_PRESSED) {
+		press_times[ROW][COL] = main_ticks;
+		// Press the hold key immediately
+		_kbfun_press_release(true, hold_keycode);
+	} else {
+		uint32_t elapsed = main_ticks - press_times[ROW][COL];
+		_kbfun_press_release(false, hold_keycode);
+
+		if (elapsed < TAP_HOLD_TIMEOUT) {
+			// It was a tap - send the tap keycode
+			_kbfun_press_release(true, tap_keycode);
+			usb_keyboard_send();
+			_delay_ms(5); // Small delay to ensure the OS sees it
+			_kbfun_press_release(false, tap_keycode);
+			usb_keyboard_send();
+		}
+	}
+}
+
 /* ----------------------------------------------------------------------------
  * ------------------------------------------------------------------------- */
 

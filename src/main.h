@@ -43,6 +43,7 @@
 	extern bool    main_arg_was_pressed;
 	extern bool    main_arg_any_non_trans_key_pressed;
 	extern bool    main_arg_trans_key_pressed;
+	extern uint32_t main_ticks;
 
 	// --------------------------------------------------------------------
 

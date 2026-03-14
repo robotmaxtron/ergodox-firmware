@@ -19,8 +19,14 @@ Welcome to the ErgoDox Firmware documentation. This directory contains detailed 
 *   **[I²C Bus Speed](technical/i2c-bus-speed.md)**: How to configure the I²C bus for 800kHz operation.
 *   **[I/O Expander Optimizations](technical/io-expander-optimizations.md)**: Technical details on the MCP23018 communication efficiency.
 *   **[Scan Rate Calculation](technical/scan-rate.md)**: Explanation of the keyboard scan rate and how it is determined.
+*   **[NKRO Implementation](technical/nkro-implementation.md)**: Details on the N-Key Rollover implementation.
+*   **[NKRO Assessment](technical/nkro-assessment.md)**: Technical feasibility study for implementing N-Key Rollover.
 *   **[Library Overview](technical/lib.md)**: Overview of the `src/lib` directory.
 *   **[PJRC USB Stack](technical/pjrc.md)**: Information about the included PJRC code.
+
+## 🗒 Project Status
+
+*   **[Future TODO](TODO.md)**: Upcoming features and planned improvements.
 
 ## 🔌 Hardware Documentation
 

@@ -83,6 +83,16 @@ void _kbfun_press_release(bool press, uint8_t keycode) {
 	}
 
 	// all others
+	// NKRO bitmap update
+	uint8_t bitmap_idx = keycode >> 3;
+	uint8_t bitmap_bit = keycode & 0x07;
+	if (press) {
+		keyboard_nkro_keys[bitmap_idx] |= (1 << bitmap_bit);
+	} else {
+		keyboard_nkro_keys[bitmap_idx] &= ~(1 << bitmap_bit);
+	}
+
+	// 6KRO array update (fallback for BIOS)
 	for (uint8_t i=0; i<6; i++) {
 		if (press) {
 			if (keyboard_keys[i] == 0) {
@@ -134,9 +144,11 @@ bool _kbfun_is_pressed(uint8_t keycode) {
 	}
 
 	// all others
-	for (uint8_t i=0; i<6; i++)
-		if (keyboard_keys[i] == keycode)
-			return true;
+	// Check NKRO bitmap first
+	uint8_t bitmap_idx = keycode >> 3;
+	uint8_t bitmap_bit = keycode & 0x07;
+	if (keyboard_nkro_keys[bitmap_idx] & (1 << bitmap_bit))
+		return true;
 
 	return false;
 }

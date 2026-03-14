@@ -52,6 +52,7 @@ bool    main_arg_is_pressed;
 bool    main_arg_was_pressed;
 bool    main_arg_any_non_trans_key_pressed;
 bool    main_arg_trans_key_pressed;
+uint32_t main_ticks = 0;
 
 static uint8_t main_matrix_error_count = 0;
 
@@ -134,8 +135,10 @@ int main(void) {
 
 		// send the USB report (even if nothing's changed)
 		usb_keyboard_send();
+		usb_keyboard_send_nkro();
 		usb_extra_consumer_send();
 		_delay_ms(MAKEFILE_DEBOUNCE_TIME);
+		main_ticks += MAKEFILE_DEBOUNCE_TIME;
 
 		// update LEDs
 		if (keyboard_leds & (1<<LED_NUM_LOCK_BIT)) { kb_led_num_on(); }

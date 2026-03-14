@@ -4,8 +4,10 @@
     *   **Keycode macros:** See the file [src/lib/usb/usage-page/keyboard--short-names.h](../../src/lib/usb/usage-page/keyboard--short-names.h).
         *   See [keyboard.h](../../src/lib/usb/usage-page/keyboard.h) for the actual values, with references to the specification.
     *   **Keyboard functions:** See all files in the folder [src/lib/key-functions/public](../../src/lib/key-functions/public).
-    *   **Template layout files:** See the QWERTY keymap source files in the folder [src/keyboard/ergodox/layout](../../src/keyboard/ergodox/layout)
-        *   Currently, [qwerty-kinesis-mod.c](../../src/keyboard/ergodox/layout/qwerty-kinesis-mod.c) and [qwerty-kinesis-mod.h](../../src/keyboard/ergodox/layout/qwerty-kinesis-mod.h).
+    *   **Template layout files:** See the layout source files in the folder [src/keyboard/ergodox/layout](../../src/keyboard/ergodox/layout)
+        *   Templates: [qwerty-kinesis-mod.c](../../src/keyboard/ergodox/layout/qwerty-kinesis-mod.c) and [qwerty-kinesis-mod.h](../../src/keyboard/ergodox/layout/qwerty-kinesis-mod.h).
+        *   Minimal example: [example-layout.c](../../src/keyboard/ergodox/layout/example-layout.c) and [example-layout.h](../../src/keyboard/ergodox/layout/example-layout.h).
+        *   Multilingual example (EN/FR/DE): [multilingual.c](../../src/keyboard/ergodox/layout/multilingual.c) and [multilingual.h](../../src/keyboard/ergodox/layout/multilingual.h).
         *   You'll probably want to make a copy of each to use as a template.
 
 *   **Build Configuration:**

@@ -55,8 +55,10 @@
 #define SUPPORT_ENDPOINT_HALT
 
 /* report id */
-#define REPORT_ID_SYSTEM    2
-#define REPORT_ID_CONSUMER  3
+#define REPORT_ID_KEYBOARD  1
+#define REPORT_ID_NKRO      2
+#define REPORT_ID_SYSTEM    3
+#define REPORT_ID_CONSUMER  4
 
 /**************************************************************************
  *
@@ -69,7 +71,8 @@
 
 #define KEYBOARD_INTERFACE	0
 #define KEYBOARD_ENDPOINT	1
-#define KEYBOARD_SIZE		8	// HID keyboard report: 1 modifier + 1 reserved + 6 keys
+#define KEYBOARD_SIZE		8	// 6KRO report: 1 mod + 1 res + 6 keys
+#define NKRO_SIZE		33	// NKRO report: 1 ID + 32 bytes bitmap
 #define KEYBOARD_BUFFER		EP_DOUBLE_BUFFER
 
 #define EXTRA_INTERFACE		1
@@ -79,7 +82,7 @@
 
 
 static const uint8_t PROGMEM endpoint_config_table[] = {
-	1, EP_TYPE_INTERRUPT_IN,  EP_SIZE(KEYBOARD_SIZE) | KEYBOARD_BUFFER,
+	1, EP_TYPE_INTERRUPT_IN,  EP_SIZE(64) | KEYBOARD_BUFFER,
 	1, EP_TYPE_INTERRUPT_IN,  EP_SIZE(EXTRA_SIZE)    | EXTRA_BUFFER,    // 4
 	0
 };
@@ -117,38 +120,52 @@ static const uint8_t PROGMEM device_descriptor[] = {
 
 // Keyboard Protocol 1, HID 1.11 spec, Appendix B, page 59-60
 static const uint8_t PROGMEM keyboard_hid_report_desc[] = {
-        0x05, 0x01,          // Usage Page (Generic Desktop),
-        0x09, 0x06,          // Usage (Keyboard),
-        0xA1, 0x01,          // Collection (Application),
-        0x75, 0x01,          //   Report Size (1),
-        0x95, 0x08,          //   Report Count (8),
-        0x05, 0x07,          //   Usage Page (Key Codes),
-        0x19, 0xE0,          //   Usage Minimum (224),
-        0x29, 0xE7,          //   Usage Maximum (231),
-        0x15, 0x00,          //   Logical Minimum (0),
-        0x25, 0x01,          //   Logical Maximum (1),
-        0x81, 0x02,          //   Input (Data, Variable, Absolute), ;Modifier byte
-        0x95, 0x01,          //   Report Count (1),
-        0x75, 0x08,          //   Report Size (8),
-        0x81, 0x03,          //   Input (Constant),                 ;Reserved byte
-        0x95, 0x05,          //   Report Count (5),
-        0x75, 0x01,          //   Report Size (1),
-        0x05, 0x08,          //   Usage Page (LEDs),
-        0x19, 0x01,          //   Usage Minimum (1),
-        0x29, 0x05,          //   Usage Maximum (5),
-        0x91, 0x02,          //   Output (Data, Variable, Absolute), ;LED report
-        0x95, 0x01,          //   Report Count (1),
-        0x75, 0x03,          //   Report Size (3),
-        0x91, 0x03,          //   Output (Constant),                 ;LED report padding
-        0x95, 0x06,          //   Report Count (6),
-        0x75, 0x08,          //   Report Size (8),
-        0x15, 0x00,          //   Logical Minimum (0),
-        0x25, 0xff,          //   Logical Maximum(255),
-        0x05, 0x07,          //   Usage Page (Key Codes),
-        0x19, 0x00,          //   Usage Minimum (0),
-        0x29, 0xff,          //   Usage Maximum (255),
-        0x81, 0x00,          //   Input (Data, Array),
-        0xc0                 // End Collection
+	0x05, 0x01,          // Usage Page (Generic Desktop),
+	0x09, 0x06,          // Usage (Keyboard),
+	0xA1, 0x01,          // Collection (Application),
+	0x85, REPORT_ID_KEYBOARD,  //   Report ID (1)
+	0x75, 0x01,          //   Report Size (1),
+	0x95, 0x08,          //   Report Count (8),
+	0x05, 0x07,          //   Usage Page (Key Codes),
+	0x19, 0xE0,          //   Usage Minimum (224),
+	0x29, 0xE7,          //   Usage Maximum (231),
+	0x15, 0x00,          //   Logical Minimum (0),
+	0x25, 0x01,          //   Logical Maximum (1),
+	0x81, 0x02,          //   Input (Data, Variable, Absolute), ;Modifier byte
+	0x95, 0x01,          //   Report Count (1),
+	0x75, 0x08,          //   Report Size (8),
+	0x81, 0x03,          //   Input (Constant),                 ;Reserved byte
+	0x95, 0x05,          //   Report Count (5),
+	0x75, 0x01,          //   Report Size (1),
+	0x05, 0x08,          //   Usage Page (LEDs),
+	0x19, 0x01,          //   Usage Minimum (1),
+	0x29, 0x05,          //   Usage Maximum (5),
+	0x91, 0x02,          //   Output (Data, Variable, Absolute), ;LED report
+	0x95, 0x01,          //   Report Count (1),
+	0x75, 0x03,          //   Report Size (3),
+	0x91, 0x03,          //   Output (Constant),                 ;LED report padding
+	0x95, 0x06,          //   Report Count (6),
+	0x75, 0x08,          //   Report Size (8),
+	0x15, 0x00,          //   Logical Minimum (0),
+	0x25, 0x65,          //   Logical Maximum(101),
+	0x05, 0x07,          //   Usage Page (Key Codes),
+	0x19, 0x00,          //   Usage Minimum (0),
+	0x29, 0x65,          //   Usage Maximum (101),
+	0x81, 0x00,          //   Input (Data, Array),
+	0xc0,                // End Collection
+	0x05, 0x01,          // Usage Page (Generic Desktop),
+	0x09, 0x06,          // Usage (Keyboard),
+	0xA1, 0x01,          // Collection (Application),
+	0x85, REPORT_ID_NKRO,      //   Report ID (2)
+	0x05, 0x07,          //   Usage Page (Key Codes),
+	0x19, 0x00,          //   Usage Minimum (0),
+	0x29, 0xff,          //   Usage Maximum (255),
+	0x15, 0x00,          //   Logical Minimum (0),
+	0x25, 0x01,          //   Logical Maximum (1),
+	0x75, 0x01,          //   Report Size (1),
+	0x95, 0x00, 0x01,    //   Report Count (256),
+	0x81, 0x02,          //   Input (Data, Variable, Absolute),
+	0xc0                 // End Collection
 };
 
 // audio controls & system controls
@@ -227,7 +244,7 @@ static const uint8_t PROGMEM config1_descriptor[CONFIG1_DESC_SIZE] = {
 	5,					// bDescriptorType
 	KEYBOARD_ENDPOINT | 0x80,			// bEndpointAddress
 	0x03,					// bmAttributes (0x03=intr)
-	KEYBOARD_SIZE, 0,				// wMaxPacketSize
+	64, 0,				// wMaxPacketSize
 	1,					// bInterval (1ms for faster response)
 
 	// interface descriptor, USB spec 9.6.5, page 267-269, Table 9-12
@@ -325,6 +342,9 @@ uint8_t keyboard_modifier_keys=0;
 // which keys are currently pressed, up to 6 keys may be down at once
 uint8_t keyboard_keys[6]={0,0,0,0,0,0};
 
+// which keys are currently pressed, as a bitmap for NKRO
+uint8_t keyboard_nkro_keys[32]={0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0};
+
 // protocol setting from the host.  We use exactly the same report
 // either way, so this variable only stores the setting since we
 // are required to be able to report which setting is in use.
@@ -420,6 +440,7 @@ int8_t usb_keyboard_send(void)
 		cli();
 		UENUM = KEYBOARD_ENDPOINT;
 	}
+	UEDATX = REPORT_ID_KEYBOARD;
 	UEDATX = keyboard_modifier_keys;
 	UEDATX = 0;
 	for (i=0; i<6; i++) {
@@ -427,6 +448,41 @@ int8_t usb_keyboard_send(void)
 	}
 	UEINTX = 0x3A;
 	keyboard_idle_count = 0;
+	SREG = intr_state;
+	return 0;
+}
+
+// send the contents of keyboard_nkro_keys
+int8_t usb_keyboard_send_nkro(void)
+{
+	uint8_t i, intr_state, timeout, frame;
+
+	if (!usb_configuration) return -1;
+	intr_state = SREG;
+	cli();
+	UENUM = KEYBOARD_ENDPOINT;
+	// Timeout after 50 USB frames (~50ms at 1ms/frame for Full-Speed USB)
+	timeout = UDFNUML + 50;
+	while (1) {
+		// are we ready to transmit?
+		if (UEINTX & (1<<RWAL)) break;
+		SREG = intr_state;
+		// has the USB gone offline?
+		if (!usb_configuration) return -1;
+		// have we waited too long?
+		// Handle 8-bit frame counter wraparound by checking if elapsed time >= 50
+		frame = UDFNUML;
+		if ((uint8_t)(frame - timeout) >= 206) return -1;  // 256 - 50 = 206
+		// get ready to try checking again
+		intr_state = SREG;
+		cli();
+		UENUM = KEYBOARD_ENDPOINT;
+	}
+	UEDATX = REPORT_ID_NKRO;
+	for (i=0; i<32; i++) {
+		UEDATX = keyboard_nkro_keys[i];
+	}
+	UEINTX = 0x3A;
 	SREG = intr_state;
 	return 0;
 }
