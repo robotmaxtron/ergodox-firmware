@@ -48,6 +48,7 @@
 	// --------------------------------------------------------------------
 
 	void main_exec_key (void);
+	void main_task (void);
 
 	uint8_t main_layers_peek          (uint8_t offset);
 	uint8_t main_layers_peek_sticky   (uint8_t offset);

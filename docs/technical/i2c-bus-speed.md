@@ -37,7 +37,7 @@ If you experience any instability (random keys being pressed, or keys not respon
 
 #### Technical Calculation
 
-The bus speed is set using the AVR's `TWBR` (TWI Bit Rate Register). The formula used in `src/lib/twi/i2c_master.c` is:
+The bus speed is set using the AVR's `TWBR` (TWI Bit Rate Register). The formula used in `src/lib/twi/i2c_controller.c` is:
 
 `TWBR = ((F_CPU / TWI_FREQ) - 16) / 2`
 

@@ -9,6 +9,11 @@
 
 
 #include "../lib/variable-include.h"
-#define INCLUDE EXP_STR( ./twi/MAKEFILE_BOARD.h )
-#include INCLUDE
+
+#ifdef UNIT_TESTING
+    #include "./twi/itsybitsy_32u4.h"
+#else
+    #define INCLUDE EXP_STR( ./twi/MAKEFILE_BOARD.h )
+    #include INCLUDE
+#endif
 

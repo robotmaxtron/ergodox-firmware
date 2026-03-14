@@ -217,7 +217,7 @@
   Supports NKRO and mouse movements.
 
     * forked by [Pyrolistical / tmk_keyboard]
-      (https://github.com/Pyrolistical/tmk_keyboard/tree/master/fourway)
+      (https://github.com/Pyrolistical/tmk_keyboard/tree/main/fourway)
 
         * mentioned in the [KeyPoard]
           (http://geekhack.org/showwiki.php?title=Island:26845)
@@ -263,7 +263,7 @@
 ### TWI Libraries
 
 * github: [TWI library in C]
-  (https://github.com/arduino/Arduino/tree/master/libraries/Wire/utility)
+  (https://github.com/arduino/Arduino/tree/main/libraries/Wire/utility)
   : (arduino / Arduino / libraries / Wire / utility)  
   Well done (as far as I can tell) and complete (includes code for interrupt
   handling).  Meant to be used through the Arduino 'Wire' library interface,
@@ -283,7 +283,7 @@
   hard.
 
 * github: [maniacbug / Arduino / libraries / MCP23018]
-  (https://github.com/maniacbug/Arduino/tree/master/libraries/MCP23018)  
+  (https://github.com/maniacbug/Arduino/tree/main/libraries/MCP23018)  
   Library in C++.  Don't think I ended up looking through this one at all.
 
 ### Other

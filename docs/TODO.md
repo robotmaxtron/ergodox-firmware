@@ -24,10 +24,15 @@ and identifies potential areas for future enhancement.
 #### Technical Improvements
 
 *   **Dynamic Layer Allocation:** Currently, layers are fixed at compile-time. A system to dynamically push/pop arbitrary layers from EEPROM would increase flexibility.
-*   **Advanced Debouncing Algorithms:** Explore more sophisticated debouncing (e.g., eager debouncing) to further reduce latency while maintaining signal integrity.
+*   **Advanced Debouncing Algorithms:**
+    *   *Description:* Explore more sophisticated debouncing (e.g., eager debouncing) to further reduce latency while maintaining signal integrity.
+    *   *Status:* **Implemented**. The firmware now uses a Symmetric Eager Per-Key debouncing algorithm, reducing input latency by ~5ms. See [Scan Rate & Debouncing](technical/scan-rate.md) for details.
 *   **USB NKRO (N-Key Rollover):**
     *   *Status:* **Implemented**. The firmware now supports full N-key rollover using a dual-report approach (6KRO for 
     BIOS compatibility, NKRO bitmap for OS usage). See [NKRO Implementation](technical/nkro-implementation.md) for technical details.
+*   **Low-Level I2C Controller Testing:**
+    *   *Description:* Implement unit tests for `src/lib/twi/i2c_controller.c` to verify hardware-level state machine transitions.
+    *   *Status:* **Planned**. Requires deeper mocking of AVR registers (TWCR, TWDR) and status codes.
 
 #### User Experience
 

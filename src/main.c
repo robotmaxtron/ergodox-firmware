@@ -63,6 +63,108 @@ static uint8_t main_matrix_error_count = 0;
 /*
  * main()
  */
+#ifndef UNIT_TESTING
+int main(void) {
+	kb_init();  // does controller initialization too
+
+	kb_led_state_power_on();
+
+	usb_init();
+	while (!usb_configured());
+	kb_led_delay_usb_init();  // give the OS time to load drivers, etc.
+
+	kb_led_state_ready();
+}
+#endif
+
+/*
+ * main_task()
+ * - One iteration of the main loop, extracted for testing.
+ */
+void main_task(void) {
+	// update matrix and check for errors
+	bool raw_matrix[KB_ROWS][KB_COLUMNS];
+	if (kb_update_matrix(raw_matrix)) {
+		// matrix update failed - continue to the next iteration
+		// this prevents processing invalid key states
+		main_matrix_error_count++;
+		return;
+	}
+	// reset error count on successful update
+	main_matrix_error_count = 0;
+
+	// this loop is responsible to
+	// - "execute" keys when they change state
+	// - keep track of which layers the keys were on when they were pressed
+	//   (so they can be released using the function from that layer)
+	//
+	// note
+	// - everything else is the key function's responsibility
+	//   - see the keyboard layout file ("keyboard/ergodox/layout/*.c") for
+	//     which key is assigned which function (per layer)
+	//   - see "lib/key-functions/public/*.c" for the function definitions
+	#define row          main_loop_row
+	#define col          main_loop_col
+	#define layer        main_arg_layer
+	#define is_pressed   main_arg_is_pressed
+	#define was_pressed  main_arg_was_pressed
+	for (row=0; row<KB_ROWS; row++) {
+		for (col=0; col<KB_COLUMNS; col++) {
+			bool raw_pressed = raw_matrix[row][col];
+			was_pressed = (*main_kb_is_pressed)[row][col];
+
+			if (raw_pressed != was_pressed) {
+				if ((uint32_t)(main_ticks - main_key_debounce_timers[row][col]) >= MAKEFILE_DEBOUNCE_TIME) {
+					main_key_debounce_timers[row][col] = main_ticks;
+					(*main_kb_is_pressed)[row][col] = raw_pressed;
+					is_pressed = raw_pressed;
+
+					if (is_pressed) {
+						layer = main_layers_peek(0);
+						main_layers_pressed[row][col] = layer;
+						main_arg_trans_key_pressed = false;
+					} else {
+						layer = main_layers_pressed[row][col];
+						main_arg_trans_key_pressed = main_kb_was_transparent[row][col];
+					}
+
+					// set remaining vars, and "execute" key
+					main_arg_row          = row;
+					main_arg_col          = col;
+					main_arg_layer_offset = 0;
+					main_exec_key();
+					main_kb_was_transparent[row][col] = main_arg_trans_key_pressed;
+				}
+			}
+		}
+	}
+	#undef row
+	#undef col
+	#undef layer
+	#undef is_pressed
+	#undef was_pressed
+
+	// send the USB report (even if nothing's changed)
+	usb_keyboard_send();
+	usb_keyboard_send_nkro();
+	usb_extra_consumer_send();
+
+	main_ticks++;
+
+	// update LEDs
+	if (keyboard_leds & (1<<LED_NUM_LOCK_BIT)) { kb_led_num_on(); }
+	else { kb_led_num_off(); }
+	if (keyboard_leds & (1<<LED_CAPS_LOCK_BIT)) { kb_led_caps_on(); }
+	else { kb_led_caps_off(); }
+	if (keyboard_leds & (1<<LED_SCROLL_LOCK_BIT)) { kb_led_scroll_on(); }
+	else { kb_led_scroll_off(); }
+	if (keyboard_leds & (1<<LED_COMPOSE_BIT)) { kb_led_compose_on(); }
+	else { kb_led_compose_off(); }
+	if (keyboard_leds & (1<<LED_KANA_BIT)) { kb_led_kana_on(); }
+	else { kb_led_kana_off(); }
+}
+
+#ifndef UNIT_TESTING
 int main(void) {
 	kb_init();  // does controller initialization too
 
@@ -75,90 +177,12 @@ int main(void) {
 	kb_led_state_ready();
 
 	for (;;) {
-		// update matrix and check for errors
-		bool raw_matrix[KB_ROWS][KB_COLUMNS];
-		if (kb_update_matrix(raw_matrix)) {
-			// matrix update failed - continue to the next iteration
-			// this prevents processing invalid key states
-			main_matrix_error_count++;
-			continue;
-		}
-		// reset error count on successful update
-		main_matrix_error_count = 0;
-
-		// this loop is responsible to
-		// - "execute" keys when they change state
-		// - keep track of which layers the keys were on when they were pressed
-		//   (so they can be released using the function from that layer)
-		//
-		// note
-		// - everything else is the key function's responsibility
-		//   - see the keyboard layout file ("keyboard/ergodox/layout/*.c") for
-		//     which key is assigned which function (per layer)
-		//   - see "lib/key-functions/public/*.c" for the function definitions
-		#define row          main_loop_row
-		#define col          main_loop_col
-		#define layer        main_arg_layer
-		#define is_pressed   main_arg_is_pressed
-		#define was_pressed  main_arg_was_pressed
-		for (row=0; row<KB_ROWS; row++) {
-			for (col=0; col<KB_COLUMNS; col++) {
-				bool raw_pressed = raw_matrix[row][col];
-				was_pressed = (*main_kb_is_pressed)[row][col];
-
-				if (raw_pressed != was_pressed) {
-					if ((uint32_t)(main_ticks - main_key_debounce_timers[row][col]) >= MAKEFILE_DEBOUNCE_TIME) {
-						main_key_debounce_timers[row][col] = main_ticks;
-						(*main_kb_is_pressed)[row][col] = raw_pressed;
-						is_pressed = raw_pressed;
-
-						if (is_pressed) {
-							layer = main_layers_peek(0);
-							main_layers_pressed[row][col] = layer;
-							main_arg_trans_key_pressed = false;
-						} else {
-							layer = main_layers_pressed[row][col];
-							main_arg_trans_key_pressed = main_kb_was_transparent[row][col];
-						}
-
-						// set remaining vars, and "execute" key
-						main_arg_row          = row;
-						main_arg_col          = col;
-						main_arg_layer_offset = 0;
-						main_exec_key();
-						main_kb_was_transparent[row][col] = main_arg_trans_key_pressed;
-					}
-				}
-			}
-		}
-		#undef row
-		#undef col
-		#undef layer
-		#undef is_pressed
-		#undef was_pressed
-
-		// send the USB report (even if nothing's changed)
-		usb_keyboard_send();
-		usb_keyboard_send_nkro();
-		usb_extra_consumer_send();
-
-		main_ticks++;
-
-		// update LEDs
-		if (keyboard_leds & (1<<LED_NUM_LOCK_BIT)) { kb_led_num_on(); }
-		else { kb_led_num_off(); }
-		if (keyboard_leds & (1<<LED_CAPS_LOCK_BIT)) { kb_led_caps_on(); }
-		else { kb_led_caps_off(); }
-		if (keyboard_leds & (1<<LED_SCROLL_LOCK_BIT)) { kb_led_scroll_on(); }
-		else { kb_led_scroll_off(); }
-		if (keyboard_leds & (1<<LED_COMPOSE_BIT)) { kb_led_compose_on(); }
-		else { kb_led_compose_off(); }
-		if (keyboard_leds & (1<<LED_KANA_BIT)) { kb_led_kana_on(); }
-		else { kb_led_kana_off(); }
+		main_task();
 	}
 
 	return 0;
 }
+#endif
 
 // ----------------------------------------------------------------------------
 
@@ -200,6 +224,7 @@ uint8_t       layers_ids_in_use[MAX_ACTIVE_LAYERS] = {true};
  * - Execute the keypress or keyrelease function (if it exists) of the key at
  *   the current position.
  */
+#ifndef UNIT_TESTING
 void main_exec_key(void) {
 	void (*key_function)(void) =
 		( (is_pressed)
@@ -214,6 +239,7 @@ void main_exec_key(void) {
 	if (layers[layers_head].sticky == eStickyOnceUp && main_arg_any_non_trans_key_pressed)
 		main_layers_pop_id(layers_head);
 }
+#endif
 
 /*
  * peek()
@@ -225,12 +251,14 @@ void main_exec_key(void) {
  * - success: the layer-number of the requested element (which may be 0)
  * - failure: 0 (default) (out of bounds)
  */
+#ifndef UNIT_TESTING
 uint8_t main_layers_peek(const uint8_t offset) {
 	if (offset <= layers_head)
 		return layers[layers_head - offset].layer;
 
 	return 0;  // default, or error
 }
+#endif
 
 uint8_t main_layers_peek_sticky(const uint8_t offset) {
 	if (offset <= layers_head)

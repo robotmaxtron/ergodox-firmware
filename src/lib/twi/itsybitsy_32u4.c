@@ -11,7 +11,7 @@
  * - [i2cmaster] (http://homepage.hispeed.ch/peterfleury/i2cmaster.zip)
  *   - written by [peter-fleury] (http://homepage.hispeed.ch/peterfleury/)
  * - [the arduino twi library]
- *   (https://github.com/arduino/Arduino/tree/master/libraries/Wire/utility)
+ *   (https://github.com/arduino/Arduino/tree/main/libraries/Wire/utility)
  *   - look for an older version if you need one that doesn't depend on all the
  *     other Arduino stuff
  * ----------------------------------------------------------------------------
@@ -26,7 +26,7 @@
 
 #include <util/twi.h>
 #include "./itsybitsy_32u4.h"
-#include "./i2c_master.h"
+#include "./i2c_controller.h"
 
 // ----------------------------------------------------------------------------
 

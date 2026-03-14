@@ -20,7 +20,7 @@ Welcome to the ErgoDox Firmware documentation. This directory contains detailed 
 *   **[I/O Expander Optimizations](technical/io-expander-optimizations.md)**: Technical details on the MCP23018 communication efficiency.
 *   **[Scan Rate Calculation](technical/scan-rate.md)**: Explanation of the keyboard scan rate and how it is determined.
 *   **[NKRO Implementation](technical/nkro-implementation.md)**: Details on the N-Key Rollover implementation.
-*   **[NKRO Assessment](technical/nkro-assessment.md)**: Technical feasibility study for implementing N-Key Rollover.
+*   **[Testing Strategy](technical/testing-strategy.md)**: Overview of the unit and functional testing framework.
 *   **[Library Overview](technical/lib.md)**: Overview of the `src/lib` directory.
 *   **[PJRC USB Stack](technical/pjrc.md)**: Information about the included PJRC code.
 

@@ -5,8 +5,8 @@ This guide describes the custom baremetal I²C (TWI) implementation used in the 
 ## Overview
 
 The I²C implementation is located in `src/lib/twi/` and consists of two main files:
-- `i2c_master.h`: API definitions and documentation.
-- `i2c_master.c`: Low-level TWI register operations for AVR (ATmega32U4).
+- `i2c_controller.h`: API definitions and documentation.
+- `i2c_controller.c`: Low-level TWI register operations for AVR (ATmega32U4).
 
 This implementation replaces direct register manipulation within board-specific files (e.g., `itsybitsy_32u4.c`), providing a clean abstraction layer for all TWI-based communication.
 
@@ -36,20 +36,20 @@ This implementation replaces direct register manipulation within board-specific 
 ### Data Transfer
 `uint8_t i2c_write(uint8_t data)`
 - Transmits a single byte on the bus.
-- Returns `0` if an ACK was received from the slave, `1` if a NACK was received.
+- Returns `0` if an ACK was received from the target, `1` if a NACK was received.
 
 `uint8_t i2c_read_ack(void)`
-- Reads a byte from the slave and sends an ACK (Acknowledge) to request more data.
+- Reads a byte from the target and sends an ACK (Acknowledge) to request more data.
 
 `uint8_t i2c_read_nack(void)`
-- Reads a byte from the slave and sends a NACK (Not Acknowledge) to signal the end of the read operation.
+- Reads a byte from the target and sends a NACK (Not Acknowledge) to signal the end of the read operation.
 
 ## Improvements and Benefits
 
 1. **Decoupling**: The keyboard logic no longer needs to know about TWI registers (`TWCR`, `TWDR`, `TWSR`). It interacts with a high-level API.
 2. **Predictable Frequency**: By using `i2c_init(400000)`, the bus speed is explicitly set to 400kHz (Fast-mode), ensuring consistent performance across different build environments.
 3. **Error Handling**: The `i2c_start` and `i2c_write` functions provide immediate feedback on whether the communication was successful, allowing the firmware to handle device disconnects or bus errors gracefully.
-4. **Code Reuse**: The same `i2c_master.c` library can be used for other I²C devices that might be added to the keyboard in the future (e.g., OLED displays, ambient light sensors).
+4. **Code Reuse**: The same `i2c_controller.c` library can be used for other I²C devices that might be added to the keyboard in the future (e.g., OLED displays, ambient light sensors).
 5. **Scan Rate Impact**: Using a 400kHz bus speed (Fast-mode) reduces the time spent in I²C transactions, allowing for a higher keyboard scan rate. See [Scan Rate Calculation](scan-rate.md) for more details.
 
 ## Communication with MCP23018

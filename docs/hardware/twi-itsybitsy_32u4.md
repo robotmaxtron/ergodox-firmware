@@ -6,7 +6,7 @@ the MCP23018 I/O expander on the other half of the ErgoDox keyboard.
 
 ## I²C Implementation
 
-The firmware uses a custom baremetal I²C library (`src/lib/twi/i2c_master.c`) for communication. This replaces direct register manipulation in the board-specific files, providing several improvements:
+The firmware uses a custom baremetal I²C library (`src/lib/twi/i2c_controller.c`) for communication. This replaces direct register manipulation in the board-specific files, providing several improvements:
 
 * **Abstraction**: A clean API (`i2c_init`, `i2c_start`, `i2c_write`, `i2c_read`) that hides the complexity of TWI registers.
 * **Robustness**: Improved error handling and clearer status checks for I²C transactions.
@@ -22,9 +22,9 @@ For a deep dive into the library's design and API, see the [I²C Implementation 
 * **Pull-up resistors**: External 2.2kΩ recommended for both SDA and SCL
 * **Address**: 7-bit addressing mode
 
-## I²C Status Codes (for Master modes)
+## I²C Status Codes (for Controller modes)
 
-### Master Transmitter (ATmega32U4 datasheet section 20.8.1, table 20-3)
+### Controller Transmitter (ATmega32U4 datasheet section 20.8.1, table 20-3)
 
 * `0x08`  A START condition has been transmitted 
 * `0x10`  A repeated START condition has been transmitted
@@ -34,7 +34,7 @@ For a deep dive into the library's design and API, see the [I²C Implementation 
 * `0x30`  Data byte has been transmitted; NOT ACK has been received
 * `0x38`  Arbitration lost in SLA+W or data bytes
 
-### Master Receiver (ATmega32U4 datasheet section 20.8.2, table 20-4)
+### Controller Receiver (ATmega32U4 datasheet section 20.8.2, table 20-4)
 
 * `0x08`  A START condition has been transmitted
 * `0x10`  A repeated START condition has been transmitted
@@ -48,8 +48,8 @@ For a deep dive into the library's design and API, see the [I²C Implementation 
 
 * The ItsyBitsy 32u4 has the same TWI hardware as the Teensy 2.0 (both use ATmega32U4)
 * Pull-up resistors are required on both SDA and SCL lines
-* The TWI module can be used in both Master and Slave modes
-* For ErgoDox, we use Master mode to communicate with the MCP23018 I/O expander
+* The TWI module can be used in both Controller and Target modes
+* For ErgoDox, we use Controller mode to communicate with the MCP23018 I/O expander
 
 ## Useful References
 

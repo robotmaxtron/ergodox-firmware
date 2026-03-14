@@ -47,7 +47,7 @@
       `[4][2]`, wherever it happens to be located on the keyboard.  Mapping
       from one to the other (which only matters for defining layouts) is
       handled elsewhere.
-    * ADDR (pin15): Set slave address to `0b0100000` by connecting to Vss(GND).
+    * ADDR (pin15): Set target address to `0b0100000` by connecting to Vss(GND).
         * The user-defined bits are the three least significant
         * I2C addresses are 7 bits long (the last bit in the byte is used for
           indicating read/write)

@@ -1,4 +1,4 @@
-#include "i2c_master.h"
+#include "i2c_controller.h"
 
 #include <avr/iom32u4.h>
 #include <util/twi.h>

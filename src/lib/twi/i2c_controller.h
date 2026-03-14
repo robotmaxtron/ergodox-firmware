@@ -1,5 +1,5 @@
-#ifndef I2C_MASTER_H
-#define I2C_MASTER_H
+#ifndef I2C_CONTROLLER_H
+#define I2C_CONTROLLER_H
 
 #include <avr/io.h>
 #include <stdint.h>
@@ -53,4 +53,4 @@ uint8_t i2c_read_ack(void);
  */
 uint8_t i2c_read_nack(void);
 
-#endif // I2C_MASTER_H
+#endif // I2C_CONTROLLER_H
