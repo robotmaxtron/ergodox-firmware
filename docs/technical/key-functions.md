@@ -6,7 +6,4 @@ for modifying the appropriate report variables.
 
 -------------------------------------------------------------------------------
 
-Copyright &copy; 2012 Max Whittingham <max.whittingham@gmail.com>  
-Released under The MIT License (MIT) (see "license.md")  
-Project located at <https://github.com/robotmaxtron/ergodox-firmware>
 

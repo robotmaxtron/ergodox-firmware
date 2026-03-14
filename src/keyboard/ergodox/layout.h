@@ -3,9 +3,6 @@
  *
  * Different layouts are included by modifying a variable in the makefile.
  * ----------------------------------------------------------------------------
- * Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
- * Released under The MIT License (MIT) (see "license.md")
- * Project located at <https://github.com/robotmaxtron/ergodox-firmware>
  * ------------------------------------------------------------------------- */
 
 

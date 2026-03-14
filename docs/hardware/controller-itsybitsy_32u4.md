@@ -85,6 +85,18 @@ providing full pin compatibility for this application.
 
 ## ItsyBitsy 32u4 Specific Features
 
+### USB HID Optimization
+
+The firmware includes a highly optimized USB HID implementation specifically tailored for the ATmega32U4 on the ItsyBitsy 32u4 5V:
+
+* **Hardware-Specific Macros**: USB and PLL configurations are locked to the 16MHz ATmega32U4 (PLLCSR = 0x12), ensuring reliable enumeration and clock stability.
+* **Streamlined Implementation**: Support for legacy AVR chips (e.g., AT90USB162) has been removed to reduce code size and complexity.
+* **Performance Enhancements**: 
+    * **Inline Configuration Checks**: `usb_configured()` is now a `static inline` function to provide zero-overhead evaluation within time-critical matrix scanning loops.
+    * **Enhanced Endpoint Handling**: Added `usb_ack_receive_setup()` for more efficient and robust management of USB Control Endpoint setup packets.
+    * **High-Speed Polling**: 1ms polling interval (bInterval=1) for both keyboard and extra HID interfaces to minimize input lag.
+    * **64-Byte Control Endpoint**: Increased `ENDPOINT0_SIZE` to 64 bytes to speed up device enumeration and descriptor transfers.
+
 ### GPIO
 * **Total GPIO**: 23 pins
 * **Analog Input**: 6 pins (A0-A5)
@@ -220,8 +232,5 @@ avrdude -p atmega32u4 -c avr109 -P /dev/ttyACM0 -U flash:w:firmware.hex:i
 
 -------------------------------------------------------------------------------
 
-Copyright &copy; 2012 Max Whittingham <max.whittingham@gmail.com>
-Released under The MIT License (MIT) (see "license.md")
-Project located at <https://github.com/robotmaxtron/ergodox-firmware>
 
 Updated for Adafruit ItsyBitsy 32u4 - 2026

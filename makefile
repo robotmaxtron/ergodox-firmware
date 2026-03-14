@@ -1,5 +1,5 @@
 # -----------------------------------------------------------------------------
-# makefile for the ergoDOX project
+# makefile for the ergodox-firmware project
 #
 # This should produce a single file (probably in an archive format) for
 # distribution, containing everything people will need to use the software.
@@ -12,10 +12,6 @@
 # TODO:
 # - include doc files (and maybe render them in html)
 # - include the UI stuff (once it's done)
-# -----------------------------------------------------------------------------
-# Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
-# Released under The MIT License (MIT) (see "license.md")
-# Project located at <https://github.com/robotmaxtron/ergodox-firmware>
 # -----------------------------------------------------------------------------
 
 

@@ -4,7 +4,11 @@
 #include <stdint.h>
 
 void usb_init(void);			// initialize everything
-uint8_t usb_configured(void);		// is the USB port configured
+extern volatile uint8_t usb_configuration;
+static uint8_t usb_configured(void)
+{
+	return usb_configuration;
+}
 
 int8_t usb_keyboard_press(uint8_t key, uint8_t modifier);
 int8_t usb_keyboard_send(void);
@@ -24,7 +28,7 @@ extern uint16_t system_key;
 int8_t usb_extra_consumer_send(void);
 int8_t usb_extra_system_send(void);
 
-#if 0  // removed in favor of equivalent code elsewhere ::Max Whittingham, 2012::
+#if 0
 
 #define KEY_CTRL	0x01
 #define KEY_SHIFT	0x02
@@ -200,26 +204,13 @@ int8_t usb_extra_system_send(void);
 #define LSB(n) (n & 255)
 #define MSB(n) ((n >> 8) & 255)
 
-#if defined(__AVR_AT90USB162__)
-#define HW_CONFIG() 
-#define PLL_CONFIG() (PLLCSR = ((1<<PLLE)|(1<<PLLP0)))
-#define USB_CONFIG() (USBCON = (1<<USBE))
-#define USB_FREEZE() (USBCON = ((1<<USBE)|(1<<FRZCLK)))
-#elif defined(__AVR_ATmega32U4__)
+#if defined(__AVR_ATmega32U4__)
 #define HW_CONFIG() (UHWCON = 0x01)
-#define PLL_CONFIG() (PLLCSR = 0x12)
+#define PLL_CONFIG() (PLLCSR = 0x12)  // 16MHz clock
 #define USB_CONFIG() (USBCON = ((1<<USBE)|(1<<OTGPADE)))
 #define USB_FREEZE() (USBCON = ((1<<USBE)|(1<<FRZCLK)))
-#elif defined(__AVR_AT90USB646__)
-#define HW_CONFIG() (UHWCON = 0x81)
-#define PLL_CONFIG() (PLLCSR = 0x1A)
-#define USB_CONFIG() (USBCON = ((1<<USBE)|(1<<OTGPADE)))
-#define USB_FREEZE() (USBCON = ((1<<USBE)|(1<<FRZCLK)))
-#elif defined(__AVR_AT90USB1286__)
-#define HW_CONFIG() (UHWCON = 0x81)
-#define PLL_CONFIG() (PLLCSR = 0x16)
-#define USB_CONFIG() (USBCON = ((1<<USBE)|(1<<OTGPADE)))
-#define USB_FREEZE() (USBCON = ((1<<USBE)|(1<<FRZCLK)))
+#else
+#error "Unsupported microcontroller for ItsyBitsy 32u4 optimization."
 #endif
 
 // standard control endpoint request types

@@ -32,10 +32,6 @@
 *     which is not accessible for all keys in the cofigurator (as of
 *     2013-04-10).
 * -----------------------------------------------------------------------------
-* Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>,
-*    2013 Ryan Prince <judascleric@gmail.com>
-* Released under The MIT License (MIT) (see "license.md")
-* Project located at <https://github.com/robotmaxtron/ergodox-firmware>
 * -------------------------------------------------------------------------- */
 #include <stdint.h>
 #include <stddef.h>

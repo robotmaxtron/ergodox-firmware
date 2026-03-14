@@ -4,9 +4,6 @@
  * Things to be used only by keyfunctions.  Exported so layouts can use these
  * functions to help define their own, if they like.
  * ----------------------------------------------------------------------------
- * Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
- * Released under The MIT License (MIT) (see "license.md")
- * Project located at <https://github.com/robotmaxtron/ergodox-firmware>
  * ------------------------------------------------------------------------- */
 
 

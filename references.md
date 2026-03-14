@@ -1,39 +1,29 @@
 ## Electronics Stuff
 
 * [Resistor Color Codes]
-  (http://www.ladyada.net/wiki/lib/exe/fetch.php?hash=a2c6a9&w=501&h=785&media=http%3A%2F%2Fwww.ladyada.net%2Fimages%2Fmetertutorial%2Frescolorcode.jpg)
-  : image
+  (https://www.allaboutcircuits.com/textbook/reference/chpt-2/resistor-color-codes/)
+  : reference page on All About Circuits
 
-    * from [the Multimeter Tutorial]
-      (http://www.ladyada.net/learn/multimeter/resistance.html)
-      (on <http://ladyada.net/>)
+    * see also [Resistor Standards and Codes]
+      (https://eepower.com/resistor-guide/resistor-standards-and-codes/resistor-color-code/)
+      (on <https://eepower.com/>)
 
 * [Schematic Symbols]
-  (http://img.docstoccdn.com/thumb/orig/28066054.png)
-  : image
+  (https://www.circuitdiagram.co/electrical-schematic-symbols-cheat-sheet/)
+  : cheat sheet with common component symbols
 
 * [Vcc, Vdd, Vss, etc.]
-  (http://encyclobeamia.solarbotics.net/articles/vxx.html)  
-  A neat little discussion of the symbols and where they came from.
+  (https://www.fastturnpcbs.com/blog/vcc-vs-vdd-vs-vss)
+  A neat discussion of the symbols and their origins (BJT vs. FET).
 
 * [Very Basic Circuits]
-  (http://www.seattlerobotics.org/encoder/mar97/basics.html)
-  : column by Kevin Ross for Encoder  
+  (https://web.archive.org/web/20190427142125/http://www.seattlerobotics.org/encoder/mar97/basics.html)
+  : archived column by Kevin Ross for Encoder  
   Includes a short thing about pull-up resistors.
 
 * [Powering Light Emitting Diodes (LEDs)]
-  (http://wolfstone.halloweenhost.com/Lighting/litlpo_PoweringLEDs.html)  
-  Can you use one resistor for multiple parallel LEDs?  No.  Or, you can, but
-  it's not the best idea.
-
-    * can also be reached via <http://thewolfstone.com/>
-      -> [ENTER] ('http://thewolfstone.com/Welcome/Home.html)
-      -> [Wolfstone's Haunted Halloween Page]
-         (http://thewolfstone.com/_ar/Halloween.html)
-      -> [technology]
-         (http://wolfstone.halloweenhost.com/Navigation/TechBase.html)
-      -> [powering LEDs]
-         (http://wolfstone.halloweenhost.com/Lighting/litlpo_PoweringLEDs.html)
+  (http://omarshauntedtrail.com/Props/Prop%20Idea%20Files/Lighting/Lighting%20-%20LEDs/Light%20Emitting%20Diodes.pdf)  
+  A good guide on the basics of LEDs and why you can't just plug them into a battery.
 
 * [Notes on LEDs]
   (http://www.gizmology.net/LEDs.htm)  
@@ -45,10 +35,14 @@
   Looks like a great collection of info; didn't get to read much of it.
 
 * [Effects of Varying I2C Pull-Up Resistors]
-  (http://dsscircuits.com/articles/effects-of-varying-i2c-pull-up-resistors.html) : article by Wayne Truchsess  
-  Great discussion on the topic, with oscilloscope graphs.  The practical
-  takeaway is that 4.7kΩ is a good value for 100kHz I&sup2;C, and 2.2kΩ is good
+  (https://forum.arduino.cc/t/pull-up-resistors-for-the-i2c-connection/127333)
+  Discussion on the topic, including references to the original DSSCircuits article.
+  The practical takeaway is that 4.7kΩ is a good value for 100kHz I&sup2;C, and 2.2kΩ is good
   for 400kHz.
+
+    * see also [I2C Bus Pullup Resistor Calculation]
+      (https://www.ti.com/lit/pdf/slva689)
+      (on <https://www.ti.com/>)
 
 
 ## C Stuff
@@ -58,14 +52,13 @@
   Really good information, if they happen to address the question you have.
 
 * [The C Preprocessor]
-  (http://gcc.gnu.org/onlinedocs/gcc-2.95.3/cpp_1.html#SEC1)
-  (on <http://gcc.gnu.org/>)  
+  (https://gcc.gnu.org/onlinedocs/gcc-2.95.3/cpp_1.html)
+  (on <https://gcc.gnu.org/>)  
   One of my main references.
 
 * [The GNU C Preprocessor]
-  (http://tigcc.ticalc.org/doc/cpp.html#SEC27)  
-  A modified version on a different site.  Has a few really useful things that
-  I don't think I saw in the official documentation.
+  (http://tigcc.ticalc.org/doc/cpp.html)  
+  A detailed guide from the TIGCC project.
 
 * [C Library Reference]
   (http://www.cplusplus.com/reference/)
@@ -76,11 +69,12 @@
   (on <http://www.lix.polytechnique.fr/>)
 
 * [Bitwise Operators in C and C++: A Tutorial]
-  (http://www.cprogramming.com/tutorial/bitwise_operators.html)
-  (on <http://cprogramming.com/>)
+  (https://www.cprogramming.com/tutorial/bitwise_operators.html)
+  (on <https://cprogramming.com/>)
 
 * [AVR Tutorials - \[TUT\] \[C\] Bit manipulation (AKA "Programming 101")]
-  (http://www.avrfreaks.net/index.php?name=PNphpBB2&file=printview&t=37871&start=0)
+  (https://www.avrfreaks.net/s/topic/a5C3l000000U5QKEA0/t034648)
+  (on <https://www.avrfreaks.net/>)
 
 * [In C++ is "const" after type ID acceptable?]
   (http://stackoverflow.com/questions/988069/in-c-is-const-after-type-id-acceptable)
@@ -113,21 +107,21 @@
 ### For the AVR
 
 * [AVR Newbie guide]
-  (http://www.avrfreaks.net/index.php?name=PNphpBB2&file=viewtopic&t=70673)
-  by stu_san (on <http://www.avrfreaks.net/>)  
-  Didn't read much of it, but it looks like a great collection of info.
+  (https://www.avrfreaks.net/s/topic/a5C3l000000U7V0EAK/t070673)
+  by stu_san (on <https://www.avrfreaks.net/>)  
+  A massive collection of info for beginners.
 
 * [AVR Libc Library Reference]
-  (http://www.nongnu.org/avr-libc/user-manual/modules.html)  
+  (https://www.nongnu.org/avr-libc/user-manual/modules.html)  
   One of my main references.
 
 * [AVR : Data in Program Space]
-  (http://www.nongnu.org/avr-libc/user-manual/pgmspace.html)  
+  (https://www.nongnu.org/avr-libc/user-manual/pgmspace.html)  
   How to use '<avr/pgmspace.h>'.
 
-* [avr-libc/include/avr/iom32u4.h]
-  (http://svn.savannah.nongnu.org/viewvc/trunk/avr-libc/include/avr/iom32u4.h?revision=2288&root=avr-libc&view=markup)  
-  List of registers and associated bit numbers for the ATmega32U4
+* [avr-libc/include/avr/io.h]
+  (https://www.nongnu.org/avr-libc/user-manual/io_8h_source.html)  
+  Source for the main AVR IO header.
 
 * [A Brief Tutorial on Programming the AVR without Arduino]
   (https://www.mainframe.cx/~ckuethe/avr-c-tutorial/)
@@ -137,24 +131,21 @@
   directly instead of messing around with gratuitous libraries).
 
 * [Optimisations of AVR programs using avr-gcc]
-  (http://www.tty1.net/blog/2008-04-29-avr-gcc-optimisations_en.html)  
-  About compiling and stuff.
+  (https://p5r.uk/blog/2008/avr-gcc-optimisations.html)  
+  Detailed guide on compiler optimizations for AVR.
 
 * [Using the EEPROM memory in AVR-GCC]
-  (http://www.avrfreaks.net/index.php?name=PNphpBB2&file=viewtopic&t=38417)
-  : tutorial by [Dean Camera] (http://fourwalledcubicle.com/AboutMe.php)
-  (on <http://www.avrfreaks.net/>)  
+  (https://www.avrfreaks.net/s/topic/a5C3l000000U66eEAC/t038417)
+  : tutorial by [Dean Camera] (https://www.fourwalledcubicle.com/AboutMe.php)
+  (on <https://www.avrfreaks.net/>)  
   The EEPROM is non-volatile data memory that can withstand 100,000 writes and
   is byte accessible from within the program.  On the Teensy 2.0 there's only
   1,024 bytes of it though (compared to 32,256 bytes of flash, and 2,560 bytes
-  of RAM), so you have to use it sparingly.  It's useful because flash
-  (program) memory is not really something that's meant to be written to (it
-  can only withstand 10,000 writes, and has to be written in pages using
-  instructions meant for the bootloader), and RAM is volatile.
+  of RAM), so you have to use it sparingly.
 
     * updated version available as a pdf at
       [Four Walled Cubicle : AVR Articles]
-      (http://www.fourwalledcubicle.com/AVRArticles.php), along with a few
+      (https://www.fourwalledcubicle.com/AVRArticles.php), along with a few
       other good articles on AVR programming
 
 
@@ -194,17 +185,17 @@
   various BIOSs.
 
 * [USB 2.0 Specification]
-  (http://www.usb.org/developers/docs/usb_20_101111.zip)
-  : zip (from <http://www.usb.org/developers/docs/>)
+  (https://www.usb.org/document-library/usb-20-specification)
+  (from <https://www.usb.org/>)
 
 * [HID Device Class Definition]
-  (http://www.usb.org/developers/devclass_docs/HID1_11.pdf)
-  : pdf (from <http://www.usb.org/developers/hidpage>)
+  (https://www.usb.org/document-library/device-class-definition-hid-111)
+  (from <https://www.usb.org/>)
     * HID = Human Interface Device
 
 * [HID Usage Tables]
-  (https://www.usb.org/document-library/hid-usage-tables-112)
-  : pdf (from <http://www.usb.org/developers/hidpage>)
+  (https://www.usb.org/document-library/hid-usage-tables-15)
+  (from <https://www.usb.org/>)
 
 
 ## Other People's Code
@@ -217,8 +208,8 @@
   Helped me a lot when I was learning how to initialize stuff on the Teensy.
 
     * mentioned in the [Building Phantom Hardware and Firmware Mods]
-      (http://geekhack.org/showwiki.php?title=Island:26742)
-      article (on <http://geekhack.org/>)
+      (https://geekhack.org/index.php?topic=26742.0)
+      thread (on <https://geekhack.org/>)
 
 * github: [tmk / tmk_keyboard]
   (https://github.com/tmk/tmk_keyboard)  
@@ -255,36 +246,19 @@
 
 ### USB Libraries
 
-* [LUFA (2012) (Lightweight USB Framework for AVRs)]
-  (http://www.fourwalledcubicle.com/LUFA.php)  
-  Very well known USB library for AVRs.  And it looks like it'd be really good
-  too, but the documentation is hard to get into, and the examples don't seem
-  to have enough explanation for me, since I don't have any background in what
-  USB is doing in the first place.
+* [LUFA (Lightweight USB Framework for AVRs)]
+  (https://github.com/abcminiuser/lufa)
+  Very well known USB library for AVRs.
 
-* zip: [PJRC: usb_keyboard]
-  (http://pjrc.com/teensy/usb_keyboard.zip)  
-  From the [LUFA Library : Alternative USB AVR Stacks]
-  (http://www.fourwalledcubicle.com/files/LUFA/Doc/110528/html/_page__alternative_stacks.html)
-  page: "Not so much a complete stack as a collection of USB enabled demos,
-  this library is specifically designed for the PJRC Teensy line of USB AVRs,
-  and thus may need to be modified for other USB AVR chips. These minimal code
-  samples shows the inner workings of the USB controller, without all the
+* [PJRC: usb_keyboard]
+  (https://www.pjrc.com/teensy/usb_keyboard.html)
+  "Minimal code samples shows the inner workings of the USB controller, without all the
   abstraction present in most other USB AVR stacks."
 
-    * mentioned on [the PJRC website]
-      (http://pjrc.com/teensy/usb_keyboard.html)
-
 * [V-USB]
-  (http://vusb.wikidot.com/driver-api)  
-  From the [LUFA Library : Alternative USB AVR Stacks]
-  (http://www.fourwalledcubicle.com/files/LUFA/Doc/110528/html/_page__alternative_stacks.html)
-  page: "Well regarded and complete USB 1.1 software stack for several AVR
-  models, implementing Low Speed HID. Used in many commercial and
-  non-commercial designs, with user-submitted projects available for viewing on
-  the company's website. Uses C language code mixed with assembly for
-  time-critical sections."  
-  Also, it has really good documentation.
+  (https://www.obdev.at/products/vusb/index.html)
+  "Well regarded and complete USB 1.1 software stack for several AVR
+  models, implementing Low Speed HID."
 
 ### TWI Libraries
 
@@ -298,15 +272,10 @@
   library look for an older version that doesn't (like the one included in the
   version of Arduino in the Ubuntu 11.10 repos).
 
-* zip: [i2cmaster]
-  (http://homepage.hispeed.ch/peterfleury/i2cmaster.zip)
-  (by Peter Fleury, on [his homepage]
-  (http://homepage.hispeed.ch/peterfleury/))  
-  Good I2C library.  Includes stuff both in assembly and C (though, I didn't
-  look at the assembly code).  I still think you're better off writing your
-  own, it's not that hard and you'll understand it better.  Also, this library
-  is under the GPL (from what it says on his site; couldn't find a licence in
-  the code).
+* [i2cmaster]
+  (http://www.peterfleury.at/avr-software.html)
+  (by Peter Fleury)  
+  Good I2C library.  Includes stuff both in assembly and C.
 
 * forum: [Interfacing MCP23018 io expander via Arduino]
   (http://www.arduino.cc/cgi-bin/yabb2/YaBB.pl?num=1282150189)  
@@ -324,60 +293,37 @@
   No code for the part that talks over USB though.  Code only available for the
   tools that allow you to change the keymap and stuff, I think.
 
-* zip: [PJRC: blinky]
-  (http://pjrc.com/teensy/blinky.zip)  
+* [PJRC: blinky]
+  (https://www.pjrc.com/teensy/gcc.html)
   Little baby example project for the Teensy.  Quite nice.
-
-    * mentioned on [the PJRC website]
-      (http://pjrc.com/teensy/gcc.html)
 
 
 ## Hardware Documentation
 
 * [Microchip: Analog & Interface Product Selector Guide]
-  (http://ww1.microchip.com/downloads/en/DeviceDoc/21060z.pdf)
-
-    * from [the Microchip website (MCP23017 product listing page)]
-      (http://www.microchip.com/wwwproducts/Devices.aspx?dDocName=en023499)
+  (https://ww1.microchip.com/downloads/en/DeviceDoc/20001060AU.pdf)
 
 * [MCP23017 / MCP23S17 Data Sheet]
-  (http://ww1.microchip.com/downloads/en/DeviceDoc/21952b.pdf)
-
-    * from [the Microchip website]
-      (http://www.microchip.com/wwwproducts/Devices.aspx?dDocName=en023499)
+  (https://ww1.microchip.com/downloads/en/DeviceDoc/20001952C.pdf)
 
 * [MCP23018 / MCP23S18 Data Sheet]
-  (http://ww1.microchip.com/downloads/en/DeviceDoc/22103a.pdf)
-
-    * from [the Microchip website]
-      (http://www.microchip.com/wwwproducts/Devices.aspx?dDocName=en537375)
+  (https://ww1.microchip.com/downloads/en/DeviceDoc/20002103B.pdf)
 
 * [Teensy 2.0 (ATMEGA32U4) Data Sheet]
-  (http://pjrc.com/teensy/atmega32u4.pdf)
-
-    * from [the PJRC website]
-      (http://pjrc.com/teensy/datasheets.html)
+  (https://www.pjrc.com/teensy/atmega32u4.pdf)
 
 * [Teensy++ 2.0 (AT90USB1286) Data Sheet]
-  (http://pjrc.com/teensy/at90usb1286.pdf)
-
-    * from [the PJRC website]
-      (http://pjrc.com/teensy/datasheets.html)
+  (https://www.pjrc.com/teensy/at90usb1286.pdf)
 
 * [Teensy 2.0 Pin Assignments, Using C]
-  (http://pjrc.com/teensy/card2a.pdf)
-
-    * from [the PJRC website]
-      (http://pjrc.com/teensy/datasheets.html)
+  (https://www.pjrc.com/teensy/card2a.pdf)
 
 * [Teensy 2.0 Pin Assignments, Using Arduino]
-  (http://pjrc.com/teensy/card2b.pdf)
-
-    * from [the PJRC website]
-      (http://pjrc.com/teensy/datasheets.html)
+  (https://www.pjrc.com/teensy/card2b.pdf)
 
 * [Cherry MX Series Keyswitches : Specifications]
-  (http://www.cherrycorp.com/english/switches/key/mx.htm)
+  (https://www.cherry.de/en-us/products/switches)
+  (on <https://www.cherry.de/>)
 
 
 ## Miscellaneous
@@ -385,34 +331,27 @@
 ### Keyboard Testing Tools
 
 * [Understanding Rollover]
-  (http://gadzikowski.com/nkeyrollover.html)  
-  Includes 3 different tests (2 of which are web based) to see which keys are
-  actually registering as pressed.
+  (https://web.archive.org/web/20190321211712/http://gadzikowski.com/nkeyrollover.html)  
+  Includes tests to see which keys are actually registering as pressed.
 
-    * mentioned on the [Default:NKey Rollover]
-      (http://geekhack.org/showwiki.php?title=NKey+Rollover+-+Overview+Testing+Methodology+and+Results)
-      page (on <http://geekhack.org/>)
+    * mentioned on the [N-key rollover test]
+      (https://geekhack.org/index.php?topic=4078.0)
+      thread (on <https://geekhack.org/>)
 
 ### Typical Keyboard Information
 
 * [Keyboard Scan Rates]
-  (http://geekhack.org/showwiki.php?title=Keyboard+scan+rates)
+  (https://web.archive.org/web/20160328221650/http://geekhack.org/showwiki.php?title=Keyboard+scan+rates)
   list (on <http://geekhack.org/>)  
   Keyboards seem to typically scan at rates from a little below 100Hz to about
-  300Hz, with the most common values a little below 100Hz.  The [PJRC
-  usb_keyboard] (http://pjrc.com/teensy/usb_keyboard.html) example
-  documentation has a limit of 1000 packets (so 500 presses -> releases) per
-  second, but says that even that speed might overwhelm host software, which
-  expects keystrokes to come much more slowly.  And, a debounce time of 5ms
-  (which is the spec'ed high value for Cherry MX switches) would give us a max
-  scan rate of 200Hz.
+  300Hz.
 
 ### Other Awesome Keyboard Projects
 
 * [My DIY keyboard collection ( or how I became a KB-geek...)]
-  (http://deskthority.net/workshop-f7/my-diy-keyboard-collection-or-how-i-became-a-kb-geek-t2534.html)
-  : post by [suka] (http://deskthority.net/suka-u434/)
-  on <http://deskthority.net/>  
+  (https://deskthority.net/viewtopic.php?t=2534)
+  : post by [suka] (https://deskthority.net/member/suka/)
+  on <https://deskthority.net/>  
   If I ever decide to do a keyboard completely by myself, I'm going back to
   this link and starting with this.  Looks really well done.
 
@@ -423,56 +362,39 @@
 ### Documentation and Design Tools
 
 * [Markdown: Syntax]
-  (http://daringfireball.net/projects/markdown/syntax)  
+  (https://daringfireball.net/projects/markdown/syntax)  
   A necessity if your code is on github :) .
 
 * [KiCAD Tutorial]
-  (http://teholabs.com/knowledge/kicad.html)
-  (on <http://teholabs.com/>)  
-  I like the tool.  Didn't need the functionality just for a little circuit
-  diagram though, so I forwent the learning curve and used Inkscape.
+  (https://docs.kicad.org/8.0/en/getting_started_in_kicad/getting_started_in_kicad.html)
+  (on <https://docs.kicad.org/>)  
+  Official "Getting Started" guide for KiCAD.
 
     * mentioned on the [circuit/block-diagram drawing]
       (http://stackoverflow.com/questions/6422603/circuit-block-diagram-drawing)
       question (on <http://stackoverflow.com/>)
 
 * [Ti<i>k</i>Z and PGF]
-  (http://www.texample.net/tikz/)
-  : a TeX graphics package  
-  This is really cool.  And I wish i knew more about LaTeX (and all its
-  variations) so that it would have been time effective for me to use it.  If I
-  ever need to do automatic diagram generation, I'm going to give this a more
-  serious try.
+  (https://tikz.dev/)
+  : complete online documentation for the TeX graphics package  
+  This is really cool.  If I ever need to do automatic diagram generation,
+  I'm going to give this a more serious try.
 
-    * mentioned on the [circuit/block-diagram drawing]
-      (http://stackoverflow.com/questions/6422603/circuit-block-diagram-drawing)
-      question (on <http://stackoverflow.com/>)
-
-    * [Documentation (for version 2010-09-28)]
-      (http://www.texample.net/media/pgf/builds/pgfmanualCVS2010-09-28.pdf)
-      : pdf
-
-    * [Example: Block diagram line junctions]
-      (http://www.texample.net/tikz/examples/line-junctions/)
+    * see also [TeXample.net examples]
+      (https://texample.net/tikz/examples/)
 
 * [Inkscape : Connector tool tutorial]
-  (http://wiki.inkscape.org/wiki/index.php/UsingTheConnectorTool)  
-  The open source vector graphics tool.  Not the _best_ for diagrams (though,
-  see the link; as that tool improves it will hopefully become much better),
+  (https://wiki.inkscape.org/wiki/Connector_tool_tutorial)  
+  The open source vector graphics tool.  Not the _best_ for diagrams,
   but it works and I like it :) .
 
 ### Some Random Stuff
 
 * [Computer Science Education Resource Guide]
-  (http://www.smartscholar.com/computer-science-guide/)  
-  General info for those starting out with computer science (recommended by
-  Tessie Hargrove; i looked at it briefly, and it looks like a nice collection
-  of links)
+  (https://www.computerscience.org/resources/computer-science-education-resource-guide/)  
+  General info for those starting out with computer science.
 
 
 -------------------------------------------------------------------------------
 
-Copyright &copy; 2012 Max Whittingham <max.whittingham@gmail.com>  
-Released under The MIT License (MIT) (see "license.md")  
-Project located at <https://github.com/robotmaxtron/ergodox-firmware>
 

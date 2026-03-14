@@ -1,10 +1,6 @@
 # -----------------------------------------------------------------------------
 # certain compilations options
 # -----------------------------------------------------------------------------
-# Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
-# Released under The MIT License (MIT) (see "license.md")
-# Project located at <https://github.com/robotmaxtron/ergodox-firmware>
-# -----------------------------------------------------------------------------
 
 
 TARGET   := firmware  # the name we want for our program binary
@@ -16,6 +12,7 @@ LAYOUT   := qwerty-kinesis-mod  # keyboard layout
 LED_BRIGHTNESS := 0.5  # a multiplier, with 1 being the max
 DEBOUNCE_TIME := 5  # in ms; see keyswitch spec for necessary value; 5ms should
 		    #   be good for cherry mx switches
+TWI_FREQ := 400000  # in Hz; 100000, 400000 (standard), or 800000 (optimized)
 
 
 # remove whitespace
@@ -23,4 +20,5 @@ TARGET        := $(strip $(TARGET))
 KEYBOARD      := $(strip $(KEYBOARD))
 LAYOUT        := $(strip $(LAYOUT))
 DEBOUNCE_TIME := $(strip $(DEBOUNCE_TIME))
+TWI_FREQ      := $(strip $(TWI_FREQ))
 

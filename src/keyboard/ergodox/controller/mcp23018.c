@@ -1,9 +1,6 @@
 /* ----------------------------------------------------------------------------
  * ergoDOX : controller: MCP23018 specific code
  * ----------------------------------------------------------------------------
- * Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
- * Released under The MIT License (MIT) (see "license.md")
- * Project located at <https://github.com/robotmaxtron/ergodox-firmware>
  * ------------------------------------------------------------------------- */
 
 
@@ -34,6 +31,9 @@
 #define GPIOB  0x13
 #define OLATA  0x14  // output latch register
 #define OLATB  0x15
+
+// IOCON register (I/O control register)
+#define IOCON  0x0A
 
 // TWI aliases
 #define TWI_ADDR_WRITE ( (MCP23018_TWI_ADDRESS<<1) | TW_WRITE )
@@ -96,6 +96,18 @@ uint8_t mcp23018_init(void) {
 	#endif
 	twi_stop();
 
+	// configure IOCON (I/O control register)
+	// - SEQOP = 0 (sequential operation enabled)
+	// - DISSLW = 1 (slew rate control disabled for high speed)
+	// - ODR = 1 (open-drain output - important for MCP23018)
+	twi_start();
+	ret = twi_send(TWI_ADDR_WRITE);
+	if (ret) goto out;
+	ret = twi_send(IOCON);
+	if (ret) goto out;
+	ret = twi_send(0b00010100);
+	twi_stop();
+
 	// set logical value (doesn't matter on inputs)
 	// - unused: hi-Z: 1
 	// - input: hi-Z: 1
@@ -108,6 +120,8 @@ uint8_t mcp23018_init(void) {
 	ret = twi_send(0b11111111);  //OLATA
 	if (ret) goto out;
 	ret = twi_send(0b11111111);  //OLATB
+	if (ret) goto out;
+	twi_stop();
 
 out:
 	twi_stop();
@@ -149,21 +163,19 @@ uint8_t mcp23018_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
 
 	#if MCP23018__DRIVE_ROWS
 		for (uint8_t row=0; row<KB_ROWS; row++) {
-			// set active row low: 0
-			// set other rows hi-Z: 1
+			// update row and prepare for read in one transaction
 			twi_start();
 			twi_send(TWI_ADDR_WRITE);
 			twi_send(GPIOB);
 			twi_send( 0xFF & ~(1<<((KB_ROWS-1)-row)) );
-			twi_stop();
-
-			// read column data
-			twi_start();
+			
+			twi_start(); // repeated start
 			twi_send(TWI_ADDR_WRITE);
 			twi_send(GPIOA);
-			twi_start();
+			
+			twi_start(); // repeated start
 			twi_send(TWI_ADDR_READ);
-			twi_read(&data, 0);  // send NACK (last/only byte)
+			twi_read(&data, 0);  // send NACK
 			twi_stop();
 
 			// update matrix
@@ -181,21 +193,19 @@ uint8_t mcp23018_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
 
 	#elif MCP23018__DRIVE_COLUMNS
 		for (uint8_t col=0; col<(KB_COLUMNS/2); col++) {
-			// set active column low: 0
-			// set other columns hi-Z: 1
+			// update column and prepare for read in one transaction
 			twi_start();
 			twi_send(TWI_ADDR_WRITE);
 			twi_send(GPIOA);
 			twi_send( 0xFF & ~(1<<col) );
-			twi_stop();
-
-			// read row data
-			twi_start();
+			
+			twi_start(); // repeated start
 			twi_send(TWI_ADDR_WRITE);
 			twi_send(GPIOB);
-			twi_start();
+			
+			twi_start(); // repeated start
 			twi_send(TWI_ADDR_READ);
-			twi_read(&data, 0);  // send NACK (last/only byte)
+			twi_read(&data, 0);  // send NACK
 			twi_stop();
 
 			// update matrix

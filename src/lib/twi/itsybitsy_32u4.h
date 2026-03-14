@@ -1,9 +1,6 @@
 /* ----------------------------------------------------------------------------
  * Very simple ItsyBitsy 2.0 TWI library : exports
  * ----------------------------------------------------------------------------
- * Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
- * Released under The MIT License (MIT) (see "license.md")
- * Project located at <https://github.com/robotmaxtron/ergodox-firmware>
  * ------------------------------------------------------------------------- */
 
 
@@ -13,7 +10,11 @@
 	// --------------------------------------------------------------------
 
 	#ifndef TWI_FREQ
-		#define TWI_FREQ 100000  // in Hz
+		#ifdef MAKEFILE_TWI_FREQ
+			#define TWI_FREQ MAKEFILE_TWI_FREQ
+		#else
+			#define TWI_FREQ 100000  // default to 100kHz if not specified
+		#endif
 	#endif
 
 	#ifndef TWI_TIMEOUT

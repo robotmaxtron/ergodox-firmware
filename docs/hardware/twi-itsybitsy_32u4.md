@@ -4,6 +4,17 @@ The ItsyBitsy 32u4 uses the ATmega32U4 microcontroller, which has a built-in
 Two-Wire Interface (TWI/I²C) hardware module. This is used to communicate with
 the MCP23018 I/O expander on the other half of the ErgoDox keyboard.
 
+## I²C Implementation
+
+The firmware uses a custom baremetal I²C library (`src/lib/twi/i2c_master.c`) for communication. This replaces direct register manipulation in the board-specific files, providing several improvements:
+
+* **Abstraction**: A clean API (`i2c_init`, `i2c_start`, `i2c_write`, `i2c_read`) that hides the complexity of TWI registers.
+* **Robustness**: Improved error handling and clearer status checks for I²C transactions.
+* **Portability**: Easier to port to other AVR microcontrollers by isolating the TWI hardware interactions.
+* **Size**: Highly optimized for size, using minimal code to perform standard I²C operations.
+
+For a deep dive into the library's design and API, see the [I²C Implementation Technical Guide](../technical/i2c-implementation.md).
+
 ## I²C Configuration
 
 * **Pins**: SDA (PD1), SCL (PD0)
@@ -48,9 +59,6 @@ the MCP23018 I/O expander on the other half of the ErgoDox keyboard.
 
 -------------------------------------------------------------------------------
 
-Copyright &copy; 2012 Max Whittingham <max.whittingham@gmail.com>
-Released under The MIT License (MIT) (see "license.md")
-Project located at <https://github.com/robotmaxtron/ergodox-firmware>
 
 Updated for Adafruit ItsyBitsy 32u4 - 2026
 

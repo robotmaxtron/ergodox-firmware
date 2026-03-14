@@ -315,7 +315,7 @@ static struct descriptor_list_struct {
  **************************************************************************/
 
 // zero when we are not configured, non-zero when enumerated
-static volatile uint8_t usb_configuration=0;
+volatile uint8_t usb_configuration=0;
 
 // which modifier keys are currently pressed
 // 1=left ctrl,    2=left shift,   4=left alt,    8=left gui
@@ -373,6 +373,7 @@ void usb_init(void)
 
 // return 0 if the USB is not configured, or the configuration
 // number selected by the HOST
+#undef usb_configured
 uint8_t usb_configured(void)
 {
 	return usb_configuration;
@@ -443,11 +444,9 @@ int8_t usb_keyboard_send(void)
 //
 ISR(USB_GEN_vect)
 {
-	uint8_t intbits, i;  // used to declare a variable `t` as well, but it
-			     //   wasn't used ::Max Whittingham, 2012::
 	static uint8_t div4=0;
 
-        intbits = UDINT;
+        uint8_t intbits = UDINT;
         UDINT = 0;
         if (intbits & (1<<EORSTI)) {
 		UENUM = 0;
@@ -466,7 +465,7 @@ ISR(USB_GEN_vect)
 					keyboard_idle_count = 0;
 					UEDATX = keyboard_modifier_keys;
 					UEDATX = 0;
-					for (i=0; i<6; i++) {
+					for (uint8_t i = 0; i<6; i++) {
 						UEDATX = keyboard_keys[i];
 					}
 					UEINTX = 0x3A;
@@ -494,6 +493,10 @@ static inline void usb_wait_receive_out(void)
 static inline void usb_ack_out(void)
 {
 	UEINTX = ~(1<<RXOUTI);
+}
+static inline void usb_ack_receive_setup(void)
+{
+	UEINTX = ~((1<<RXSTPI) | (1<<RXOUTI) | (1<<TXINI));
 }
 
 
@@ -528,7 +531,7 @@ ISR(USB_COM_vect)
                 wIndex |= (UEDATX << 8);
                 wLength = UEDATX;
                 wLength |= (UEDATX << 8);
-                UEINTX = ~((1<<RXSTPI) | (1<<RXOUTI) | (1<<TXINI));
+                usb_ack_receive_setup();
                 if (bRequest == GET_DESCRIPTOR) {
 			list = (const uint8_t *)descriptor_list;
 			for (i=0; ; i++) {

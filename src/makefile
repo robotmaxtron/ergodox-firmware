@@ -1,15 +1,11 @@
 # -----------------------------------------------------------------------------
-# makefile for the ergoDOX firmware
+# makefile for the ergodox-firmware firmware
 #
 # - .h file dependencies are automatically generated
 #
 # - This makefile was originally (extensively) modified from the WinAVR
 #   makefile template, mostly by removing stuff.  The copy I used was from
 #   [pjrc : usb_keyboard] (http://pjrc.com/teensy/usb_keyboard.zip).
-# -----------------------------------------------------------------------------
-# Copyright (c) 2012 Max Whittingham <max.whittingham@gmail.com>
-# Released under The MIT License (MIT) (see "license.md")
-# Project located at <https://github.com/robotmaxtron/ergodox-firmware>
 # -----------------------------------------------------------------------------
 
 
@@ -56,6 +52,7 @@ CFLAGS += -DMAKEFILE_BOARD='$(strip $(BOARD))'
 CFLAGS += -DMAKEFILE_KEYBOARD='$(strip $(KEYBOARD))'
 CFLAGS += -DMAKEFILE_KEYBOARD_LAYOUT='$(strip $(LAYOUT))'
 CFLAGS += -DMAKEFILE_DEBOUNCE_TIME='$(strip $(DEBOUNCE_TIME))'
+CFLAGS += -DMAKEFILE_TWI_FREQ='$(strip $(TWI_FREQ))'
 CFLAGS += -DMAKEFILE_LED_BRIGHTNESS='$(strip $(LED_BRIGHTNESS))'
 # . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 CFLAGS += -std=gnu17  # use C17 plus GCC extensions
