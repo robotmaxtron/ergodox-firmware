@@ -1,6 +1,7 @@
 # ErgoDox Firmware Documentation
 
-Welcome to the ErgoDox Firmware documentation. This directory contains detailed guides and technical information about the project.
+Welcome to the ErgoDox Firmware documentation. This directory contains detailed guides and technical information about 
+the project.
 
 ## 🚀 Guides
 
