@@ -17,9 +17,20 @@
 #include "./keyboard/matrix.h"
 #include "./main.h"
 
+#include "keyboard/ergodox/controller/itsybitsy_32u4--led.h"
+#include "keyboard/ergodox/layout/default--led-control.h"
+#include "keyboard/ergodox/layout/default--matrix-control.h"
+
 // ----------------------------------------------------------------------------
 
 #define  MAX_ACTIVE_LAYERS  20
+
+// LED bit positions in keyboard_leds
+#define  LED_NUM_LOCK_BIT     0
+#define  LED_CAPS_LOCK_BIT    1
+#define  LED_SCROLL_LOCK_BIT  2
+#define  LED_COMPOSE_BIT      3
+#define  LED_KANA_BIT         4
 
 // ----------------------------------------------------------------------------
 
@@ -45,6 +56,8 @@ bool    main_arg_was_pressed;
 bool    main_arg_any_non_trans_key_pressed;
 bool    main_arg_trans_key_pressed;
 
+static uint8_t main_matrix_error_count = 0;
+
 // ----------------------------------------------------------------------------
 
 /*
@@ -69,10 +82,13 @@ int main(void) {
 
 		// update matrix and check for errors
 		if (kb_update_matrix(*main_kb_is_pressed)) {
-			// matrix update failed - continue to next iteration
+			// matrix update failed - continue to the next iteration
 			// this prevents processing invalid key states
+			main_matrix_error_count++;
 			continue;
 		}
+		// reset error count on successful update
+		main_matrix_error_count = 0;
 
 		// this loop is responsible to
 		// - "execute" keys when they change state
@@ -125,15 +141,15 @@ int main(void) {
 		_delay_ms(MAKEFILE_DEBOUNCE_TIME);
 
 		// update LEDs
-		if (keyboard_leds & (1<<0)) { kb_led_num_on(); }
+		if (keyboard_leds & (1<<LED_NUM_LOCK_BIT)) { kb_led_num_on(); }
 		else { kb_led_num_off(); }
-		if (keyboard_leds & (1<<1)) { kb_led_caps_on(); }
+		if (keyboard_leds & (1<<LED_CAPS_LOCK_BIT)) { kb_led_caps_on(); }
 		else { kb_led_caps_off(); }
-		if (keyboard_leds & (1<<2)) { kb_led_scroll_on(); }
+		if (keyboard_leds & (1<<LED_SCROLL_LOCK_BIT)) { kb_led_scroll_on(); }
 		else { kb_led_scroll_off(); }
-		if (keyboard_leds & (1<<3)) { kb_led_compose_on(); }
+		if (keyboard_leds & (1<<LED_COMPOSE_BIT)) { kb_led_compose_on(); }
 		else { kb_led_compose_off(); }
-		if (keyboard_leds & (1<<4)) { kb_led_kana_on(); }
+		if (keyboard_leds & (1<<LED_KANA_BIT)) { kb_led_kana_on(); }
 		else { kb_led_kana_off(); }
 	}
 
@@ -178,7 +194,7 @@ uint8_t       layers_ids_in_use[MAX_ACTIVE_LAYERS] = {true};
 /*
  * Exec key
  * - Execute the keypress or keyrelease function (if it exists) of the key at
- *   the current possition.
+ *   the current position.
  */
 void main_exec_key(void) {
 	void (*key_function)(void) =
@@ -205,14 +221,14 @@ void main_exec_key(void) {
  * - success: the layer-number of the requested element (which may be 0)
  * - failure: 0 (default) (out of bounds)
  */
-uint8_t main_layers_peek(uint8_t offset) {
+uint8_t main_layers_peek(const uint8_t offset) {
 	if (offset <= layers_head)
 		return layers[layers_head - offset].layer;
 
 	return 0;  // default, or error
 }
 
-uint8_t main_layers_peek_sticky(uint8_t offset) {
+uint8_t main_layers_peek_sticky(const uint8_t offset) {
 	if (offset <= layers_head)
 		return layers[layers_head - offset].sticky;
 
@@ -229,9 +245,9 @@ uint8_t main_layers_peek_sticky(uint8_t offset) {
  * - success: the id assigned to the newly added element
  * - failure: 0 (the stack was already full)
  */
-uint8_t main_layers_push(uint8_t layer, uint8_t sticky) {
-	// check if stack is full
-	if (layers_head >= MAX_ACTIVE_LAYERS - 1) {
+uint8_t main_layers_push(uint8_t main_arg_layer, const uint8_t sticky) {
+	// check if the stack is full
+	if (layers_head > MAX_ACTIVE_LAYERS - 2) {
 		return 0;  // stack full, cannot push
 	}
 
@@ -257,7 +273,7 @@ uint8_t main_layers_push(uint8_t layer, uint8_t sticky) {
  * Arguments
  * - 'id': the id of the element to pop from the stack
  */
-void main_layers_pop_id(uint8_t id) {
+void main_layers_pop_id(const uint8_t id) {
 	// look for the element with the id we want to pop
 	for (uint8_t element=1; element<=layers_head; element++) {
 		// if we find it
@@ -269,6 +285,7 @@ void main_layers_pop_id(uint8_t id) {
 			// reinitialize the topmost (now unused) slot
 			layers[layers_head].layer = 0;
 			layers[layers_head].id = 0;
+			layers[layers_head].sticky = 0;
 			// record keeping
 			layers_ids_in_use[id] = false;
 			layers_head--;

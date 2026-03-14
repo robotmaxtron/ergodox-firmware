@@ -1,5 +1,5 @@
-#ifndef usb_serial_h__
-#define usb_serial_h__
+#ifndef usb_keyboard_h__
+#define usb_keyboard_h__
 
 #include <stdint.h>
 
@@ -13,6 +13,7 @@ extern uint8_t keyboard_keys[6];
 extern volatile uint8_t keyboard_leds;
 
 extern uint16_t consumer_key;
+extern uint16_t system_key;
 
 // This file does not include the HID debug functions, so these empty
 // macros replace them with nothing, so users can compile code that
@@ -20,7 +21,8 @@ extern uint16_t consumer_key;
 #define usb_debug_putchar(c)
 #define usb_debug_flush_output()
 
-int8_t usb_extra_consumer_send();
+int8_t usb_extra_consumer_send(void);
+int8_t usb_extra_system_send(void);
 
 #if 0  // removed in favor of equivalent code elsewhere ::Max Whittingham, 2012::
 

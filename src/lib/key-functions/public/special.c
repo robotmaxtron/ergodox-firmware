@@ -59,13 +59,14 @@ void kbfun_shift_press_release(void) {
  *   shifts will be restored
  */
 void kbfun_2_keys_capslock_press_release(void) {
-	static uint8_t keys_pressed;
+	static uint8_t keys_pressed = 0;
 	static bool lshift_pressed;
 	static bool rshift_pressed;
 
 	uint8_t keycode = kb_layout_get(LAYER, ROW, COL);
 
-	if (!IS_PRESSED) keys_pressed--;
+	// Underflow protection: only decrement if > 0
+	if (!IS_PRESSED && keys_pressed > 0) keys_pressed--;
 
 	// take care of the key that was actually pressed
 	_kbfun_press_release(IS_PRESSED, keycode);

@@ -104,6 +104,9 @@ void kbfun_transparent(void) {
 static uint8_t layer_ids[1 + MAX_LAYER_PUSH_POP_FUNCTIONS];
 
 static void layer_pop(uint8_t local_id) {
+	// Bounds check: valid IDs are 1 through MAX_LAYER_PUSH_POP_FUNCTIONS
+	if (local_id == 0 || local_id > MAX_LAYER_PUSH_POP_FUNCTIONS)
+		return;
 	uint8_t id = layer_ids[local_id];
 	if (id != 0) {
 		main_layers_pop_id(id);
@@ -112,6 +115,9 @@ static void layer_pop(uint8_t local_id) {
 }
 
 static void layer_push(uint8_t local_id) {
+	// Bounds check: valid IDs are 1 through MAX_LAYER_PUSH_POP_FUNCTIONS
+	if (local_id == 0 || local_id > MAX_LAYER_PUSH_POP_FUNCTIONS)
+		return;
 	uint8_t keycode = kb_layout_get(LAYER, ROW, COL);
 	layer_pop(local_id);
 	// Only the topmost layer on the stack should be in sticky once state, pop
@@ -124,6 +130,9 @@ static void layer_push(uint8_t local_id) {
 }
 
 static void layer_sticky(uint8_t local_id) {
+	// Bounds check: valid IDs are 1 through MAX_LAYER_PUSH_POP_FUNCTIONS
+	if (local_id == 0 || local_id > MAX_LAYER_PUSH_POP_FUNCTIONS)
+		return;
 	uint8_t keycode = kb_layout_get(LAYER, ROW, COL);
 	if (IS_PRESSED) {
 		uint8_t topLayer = main_layers_peek(0);
@@ -160,6 +169,9 @@ static void layer_sticky(uint8_t local_id) {
 }
 
 static void layer_toggle(uint8_t local_id) {
+	// Bounds check: valid IDs are 1 through MAX_LAYER_PUSH_POP_FUNCTIONS
+	if (local_id == 0 || local_id > MAX_LAYER_PUSH_POP_FUNCTIONS)
+		return;
 	if (layer_ids[local_id] != 0) {
 		layer_pop(local_id);
 	} else {

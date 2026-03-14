@@ -47,7 +47,7 @@
 #define PRODUCT_ID		0x6028  // ErgoDox ergonomic keyboard
 
 
-// USB devices are supposed to implment a halt feature, which is
+// USB devices are supposed to implement a halt feature, which is
 // rarely (if ever) used.  If you comment this line out, the halt
 // code will be removed, saving 102 bytes of space (gcc 4.3.0).
 // This is not strictly USB compliant, but works with all major
@@ -63,18 +63,18 @@
  *  Endpoint Buffer Configuration
  *
  **************************************************************************/
-// USB 2.0 Full-Speed supports up to 64 bytes for control endpoint
+// USB 2.0 Full-Speed supports up to 64 bytes for control endpoint (max)
 // Increasing from 32 to 64 improves enumeration and descriptor transfer speed
 #define ENDPOINT0_SIZE		64
 
 #define KEYBOARD_INTERFACE	0
 #define KEYBOARD_ENDPOINT	1
-#define KEYBOARD_SIZE		8
+#define KEYBOARD_SIZE		8	// HID keyboard report: 1 modifier + 1 reserved + 6 keys
 #define KEYBOARD_BUFFER		EP_DOUBLE_BUFFER
 
 #define EXTRA_INTERFACE		1
 #define EXTRA_ENDPOINT		2
-#define EXTRA_SIZE		8
+#define EXTRA_SIZE		8	// HID consumer/system report size
 #define EXTRA_BUFFER		EP_DOUBLE_BUFFER
 
 
@@ -154,6 +154,19 @@ static const uint8_t PROGMEM keyboard_hid_report_desc[] = {
 // audio controls & system controls
 // http://www.microsoft.com/whdc/archive/w2kbd.mspx
 static const uint8_t PROGMEM extra_hid_report_desc[] = {
+    /* system control */
+    0x05, 0x01,                    // USAGE_PAGE (Generic Desktop)
+    0x09, 0x80,                    // USAGE (System Control)
+    0xa1, 0x01,                    // COLLECTION (Application)
+    0x85, REPORT_ID_SYSTEM,        //   REPORT_ID (2)
+    0x15, 0x01,                    //   LOGICAL_MINIMUM (0x1)
+    0x25, 0x03,                    //   LOGICAL_MAXIMUM (0x3)
+    0x19, 0x81,                    //   USAGE_MINIMUM (0x81) - System Power Down
+    0x29, 0x83,                    //   USAGE_MAXIMUM (0x83) - System Wake Up
+    0x75, 0x10,                    //   REPORT_SIZE (16)
+    0x95, 0x01,                    //   REPORT_COUNT (1)
+    0x81, 0x00,                    //   INPUT (Data,Array,Abs)
+    0xc0,                          // END_COLLECTION
     /* consumer */
     0x05, 0x0c,                    // USAGE_PAGE (Consumer Devices)
     0x09, 0x01,                    // USAGE (Consumer Control)
@@ -319,6 +332,7 @@ static uint8_t keyboard_protocol=1;
 
 // the idle configuration, how often we send the report to the
 // host (ms * 4) even when it hasn't changed
+// 125 * 4ms = 500ms idle rate (default for USB HID spec)
 static uint8_t keyboard_idle_config=125;
 
 // count until idle timeout
@@ -330,6 +344,10 @@ volatile uint8_t keyboard_leds=0;
 // which consumer key is currently pressed
 uint16_t consumer_key;
 uint16_t last_consumer_key;
+
+// which system key is currently pressed
+uint16_t system_key;
+uint16_t last_system_key;
 
 
 /**************************************************************************
@@ -378,12 +396,13 @@ int8_t usb_keyboard_press(uint8_t key, uint8_t modifier)
 // send the contents of keyboard_keys and keyboard_modifier_keys
 int8_t usb_keyboard_send(void)
 {
-	uint8_t i, intr_state, timeout;
+	uint8_t i, intr_state, timeout, frame;
 
 	if (!usb_configuration) return -1;
 	intr_state = SREG;
 	cli();
 	UENUM = KEYBOARD_ENDPOINT;
+	// Timeout after 50 USB frames (~50ms at 1ms/frame for Full-Speed USB)
 	timeout = UDFNUML + 50;
 	while (1) {
 		// are we ready to transmit?
@@ -392,7 +411,9 @@ int8_t usb_keyboard_send(void)
 		// has the USB gone offline?
 		if (!usb_configuration) return -1;
 		// have we waited too long?
-		if (UDFNUML == timeout) return -1;
+		// Handle 8-bit frame counter wraparound by checking if elapsed time >= 50
+		frame = UDFNUML;
+		if ((uint8_t)(frame - timeout) >= 206) return -1;  // 256 - 50 = 206
 		// get ready to try checking again
 		intr_state = SREG;
 		cli();
@@ -665,12 +686,13 @@ ISR(USB_COM_vect)
 
 int8_t usb_extra_send(uint8_t report_id, uint16_t data)
 {
-	uint8_t intr_state, timeout;
+	uint8_t intr_state, timeout, frame;
 
 	if (!usb_configured()) return -1;
 	intr_state = SREG;
 	cli();
 	UENUM = EXTRA_ENDPOINT;
+	// Timeout after 50 USB frames (~50ms at 1ms/frame for Full-Speed USB)
 	timeout = UDFNUML + 50;
 	while (1) {
 		// are we ready to transmit?
@@ -679,7 +701,9 @@ int8_t usb_extra_send(uint8_t report_id, uint16_t data)
 		// has the USB gone offline?
 		if (!usb_configured()) return -1;
 		// have we waited too long?
-		if (UDFNUML == timeout) return -1;
+		// Handle 8-bit frame counter wraparound by checking if elapsed time >= 50
+		frame = UDFNUML;
+		if ((uint8_t)(frame - timeout) >= 206) return -1;  // 256 - 50 = 206
 		// get ready to try checking again
 		intr_state = SREG;
 		cli();
@@ -695,14 +719,27 @@ int8_t usb_extra_send(uint8_t report_id, uint16_t data)
 	return 0;
 }
 
-int8_t usb_extra_consumer_send()
+int8_t usb_extra_consumer_send(void)
 {
-	int result = 0;
+	int8_t result = 0;
 	// don't resend the same key repeatedly if held, only send it once.
 	if (consumer_key != last_consumer_key) {
 		result = usb_extra_send(REPORT_ID_CONSUMER, consumer_key);
 		if (result == 0) {
 			last_consumer_key = consumer_key;
+		}
+	}
+	return result;
+}
+
+int8_t usb_extra_system_send(void)
+{
+	int8_t result = 0;
+	// don't resend the same key repeatedly if held, only send it once.
+	if (system_key != last_system_key) {
+		result = usb_extra_send(REPORT_ID_SYSTEM, system_key);
+		if (result == 0) {
+			last_system_key = system_key;
 		}
 	}
 	return result;

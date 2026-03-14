@@ -350,7 +350,7 @@ NULL,
  ktrans, ktrans, kprrel ),
 
 
-	KB_MATRIX_LAYER(  // release: layer 3: nothing (just making sure unused
+	KB_MATRIX_LAYER(  // release: layer 4: nothing (just making sure unused
 			  // functions don't get compiled out)
 // unused
 NULL,

@@ -40,6 +40,8 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <avr/pgmspace.h>
+
+#include "default--matrix-control.h"
 #include "../../../lib/data-types/misc.h"
 #include "../../../lib/usb/usage-page/keyboard--short-names.h"
 #include "../../../lib/key-functions/public.h"
@@ -253,10 +255,10 @@ KB_MATRIX_LAYER(
 	// unused
 	NULL,	
 	// left hand
-	ktrans,	ktrans,	ktrans,	ktrans,	ktrans,	ktrans,	ktrans,	
-	ktrans,	sshprre,	sshprre,	sshprre,	sshprre,	sshprre,	ktrans,	
-	ktrans,	kprrel,	sshprre,	sshprre,	sshprre,	kprrel,	
-	kprrel,	sshprre,	kprrel,	sshprre,	kprrel,	kprrel,	ktrans,	
+	ktrans,	ktrans,	ktrans,	ktrans,	ktrans,	ktrans,	ktrans,
+	ktrans,	sshprre,	sshprre,	sshprre,	sshprre,	sshprre,	ktrans,
+	ktrans,	kprrel,	sshprre,	sshprre,	sshprre,	kprrel,
+	ktrans,	sshprre,	kprrel,	sshprre,	kprrel,	kprrel,	ktrans,	
 	kprrel,	kprrel,	kprrel,	kprrel,	ktrans,	
 	ktrans,	ktrans,	
 	NULL,	NULL,	ktrans,	
@@ -274,21 +276,21 @@ KB_MATRIX_LAYER(
 // LAYER 2
 KB_MATRIX_LAYER(
 	// unused
-	NULL,	
+	NULL,
 	// left hand
-	ktrans,	ktrans,	ktrans,	ktrans,	ktrans,	ktrans,	ktrans,	
-	ktrans,	kprrel,	kprrel,	kprrel,	kprrel,	kprrel,	ktrans,	
-	ktrans,	kprrel,	kprrel,	kprrel,	kprrel,	kprrel,	
-	kprrel,	kprrel,	kprrel,	kprrel,	kprrel,	kprrel,	ktrans,	
-	ktrans,	ktrans,	ktrans,	ktrans,	ktrans,	
-	ktrans,	ktrans,	
-	NULL,	NULL,	ktrans,	
-	kprrel,	ktrans,	ktrans,	
+	ktrans,	ktrans,	ktrans,	ktrans,	ktrans,	ktrans,	ktrans,
+	ktrans,	kprrel,	kprrel,	kprrel,	kprrel,	kprrel,	ktrans,
+	ktrans,	kprrel,	kprrel,	kprrel,	kprrel,	kprrel,
+	ktrans,	kprrel,	kprrel,	kprrel,	kprrel,	kprrel,	ktrans,
+	ktrans,	ktrans,	ktrans,	ktrans,	ktrans,
+	ktrans,	ktrans,
+	NULL,	NULL,	ktrans,
+	ktrans,	ktrans,	ktrans,	
 	// right hand
-	NULL,	kprrel,	kprrel,	kprrel,	kprrel,	sshprre,	ktrans,	
+	NULL,	kprrel,	kprrel,	kprrel,	kprrel,	sshprre,	ktrans,
+	ktrans,	kprrel,	kprrel,	kprrel,	kprrel,	kprrel,	ktrans,
+	kprrel,	kprrel,	kprrel,	kprrel,	kprrel,	ktrans,
 	ktrans,	kprrel,	kprrel,	kprrel,	kprrel,	kprrel,	ktrans,	
-	kprrel,	kprrel,	kprrel,	kprrel,	kprrel,	ktrans,	
-	ktrans,	kprrel,	kprrel,	kprrel,	kprrel,	kprrel,	kprrel,	
 	ktrans,	ktrans,	ktrans,	ktrans,	ktrans,	
 	ktrans,	ktrans,	
 	ktrans,	NULL,	NULL,	

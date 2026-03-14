@@ -59,13 +59,18 @@ uint8_t mcp23018_init(void) {
 	twi_start();
 	ret = twi_send(TWI_ADDR_WRITE);
 	if (ret) goto out;  // make sure we got an ACK
-	twi_send(IODIRA);
+	ret = twi_send(IODIRA);
+	if (ret) goto out;
 	#if MCP23018__DRIVE_ROWS
-		twi_send(0b11111111);  // IODIRA
-		twi_send(0b11000000);  // IODIRB
+		ret = twi_send(0b11111111);  // IODIRA
+		if (ret) goto out;
+		ret = twi_send(0b11000000);  // IODIRB
+		if (ret) goto out;
 	#elif MCP23018__DRIVE_COLUMNS
-		twi_send(0b10000000);  // IODIRA
-		twi_send(0b11111111);  // IODIRB
+		ret = twi_send(0b10000000);  // IODIRA
+		if (ret) goto out;
+		ret = twi_send(0b11111111);  // IODIRB
+		if (ret) goto out;
 	#endif
 	twi_stop();
 
@@ -76,13 +81,18 @@ uint8_t mcp23018_init(void) {
 	twi_start();
 	ret = twi_send(TWI_ADDR_WRITE);
 	if (ret) goto out;  // make sure we got an ACK
-	twi_send(GPPUA);
+	ret = twi_send(GPPUA);
+	if (ret) goto out;
 	#if MCP23018__DRIVE_ROWS
-		twi_send(0b11111111);  // GPPUA
-		twi_send(0b11000000);  // GPPUB
+		ret = twi_send(0b11111111);  // GPPUA
+		if (ret) goto out;
+		ret = twi_send(0b11000000);  // GPPUB
+		if (ret) goto out;
 	#elif MCP23018__DRIVE_COLUMNS
-		twi_send(0b10000000);  // GPPUA
-		twi_send(0b11111111);  // GPPUB
+		ret = twi_send(0b10000000);  // GPPUA
+		if (ret) goto out;
+		ret = twi_send(0b11111111);  // GPPUB
+		if (ret) goto out;
 	#endif
 	twi_stop();
 
@@ -93,9 +103,11 @@ uint8_t mcp23018_init(void) {
 	twi_start();
 	ret = twi_send(TWI_ADDR_WRITE);
 	if (ret) goto out;  // make sure we got an ACK
-	twi_send(OLATA);
-	twi_send(0b11111111);  //OLATA
-	twi_send(0b11111111);  //OLATB
+	ret = twi_send(OLATA);
+	if (ret) goto out;
+	ret = twi_send(0b11111111);  //OLATA
+	if (ret) goto out;
+	ret = twi_send(0b11111111);  //OLATB
 
 out:
 	twi_stop();
@@ -110,19 +122,22 @@ out:
 	#error "Expecting different keyboard dimensions"
 #endif
 uint8_t mcp23018_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
-	uint8_t ret, data;
+	static bool initialized = false;
+	uint8_t ret = 0, data;
 
-	// initialize things, just to make sure
-	// - it's not appreciably faster to skip this, and it takes care of the
-	//   case when the i/o expander isn't plugged in during the first
-	//   init()
-	ret = mcp23018_init();
+	// initialize once on first call or retry on error
+	if (!initialized) {
+		ret = mcp23018_init();
+		if (ret == 0) {
+			initialized = true;
+		}
+	}
 
 	// if there was an error
 	if (ret) {
 		// clear our part of the matrix
-		for (uint8_t row=0; row<=5; row++)
-			for (uint8_t col=0; col<=6; col++)
+		for (uint8_t row=0; row<KB_ROWS; row++)
+			for (uint8_t col=0; col<(KB_COLUMNS/2); col++)
 				matrix[row][col] = 0;
 
 		return ret;
@@ -133,13 +148,13 @@ uint8_t mcp23018_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
 	// update our part of the matrix
 
 	#if MCP23018__DRIVE_ROWS
-		for (uint8_t row=0; row<=5; row++) {
+		for (uint8_t row=0; row<KB_ROWS; row++) {
 			// set active row low: 0
 			// set other rows hi-Z: 1
 			twi_start();
 			twi_send(TWI_ADDR_WRITE);
 			twi_send(GPIOB);
-			twi_send( 0xFF & ~(1<<(5-row)) );
+			twi_send( 0xFF & ~(1<<((KB_ROWS-1)-row)) );
 			twi_stop();
 
 			// read column data
@@ -148,11 +163,11 @@ uint8_t mcp23018_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
 			twi_send(GPIOA);
 			twi_start();
 			twi_send(TWI_ADDR_READ);
-			twi_read(&data);
+			twi_read(&data, 0);  // send NACK (last/only byte)
 			twi_stop();
 
 			// update matrix
-			for (uint8_t col=0; col<=6; col++) {
+			for (uint8_t col=0; col<(KB_COLUMNS/2); col++) {
 				matrix[row][col] = !( data & (1<<col) );
 			}
 		}
@@ -165,7 +180,7 @@ uint8_t mcp23018_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
 		twi_stop();
 
 	#elif MCP23018__DRIVE_COLUMNS
-		for (uint8_t col=0; col<=6; col++) {
+		for (uint8_t col=0; col<(KB_COLUMNS/2); col++) {
 			// set active column low: 0
 			// set other columns hi-Z: 1
 			twi_start();
@@ -180,12 +195,12 @@ uint8_t mcp23018_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
 			twi_send(GPIOB);
 			twi_start();
 			twi_send(TWI_ADDR_READ);
-			twi_read(&data);
+			twi_read(&data, 0);  // send NACK (last/only byte)
 			twi_stop();
 
 			// update matrix
-			for (uint8_t row=0; row<=5; row++) {
-				matrix[row][col] = !( data & (1<<(5-row)) );
+			for (uint8_t row=0; row<KB_ROWS; row++) {
+				matrix[row][col] = !( data & (1<<((KB_ROWS-1)-row)) );
 			}
 		}
 

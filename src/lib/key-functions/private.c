@@ -99,6 +99,9 @@ void _kbfun_press_release(bool press, uint8_t keycode) {
 			}
 		}
 	}
+	// Note: If we reach here on press, the keyboard_keys array is full
+	// USB HID has 6-key rollover limit (NKRO requires different report format)
+	// Additional keypresses beyond 6 simultaneous keys will be silently dropped
 }
 
 /*
@@ -109,20 +112,28 @@ bool _kbfun_is_pressed(uint8_t keycode) {
 	switch (keycode) {
 		case KEY_LeftControl:  if (keyboard_modifier_keys & (1<<0))
 					       return true;
+				       break;
 		case KEY_LeftShift:    if (keyboard_modifier_keys & (1<<1))
 					       return true;
+				       break;
 		case KEY_LeftAlt:      if (keyboard_modifier_keys & (1<<2))
 					       return true;
+				       break;
 		case KEY_LeftGUI:      if (keyboard_modifier_keys & (1<<3))
 					       return true;
+				       break;
 		case KEY_RightControl: if (keyboard_modifier_keys & (1<<4))
 					       return true;
+				       break;
 		case KEY_RightShift:   if (keyboard_modifier_keys & (1<<5))
 					       return true;
+				       break;
 		case KEY_RightAlt:     if (keyboard_modifier_keys & (1<<6))
 					       return true;
+				       break;
 		case KEY_RightGUI:     if (keyboard_modifier_keys & (1<<7))
 					       return true;
+				       break;
 	}
 
 	// all others
