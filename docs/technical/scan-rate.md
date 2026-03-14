@@ -39,31 +39,33 @@ Several components contribute to the total scan time:
     *   After processing the matrix, the firmware calls `usb_keyboard_send()` and `usb_extra_consumer_send()` to 
     transmit the report to the host computer.
 
-4.  **Debounce Delay:**
-    *   A mandatory delay is added at the end of each loop iteration to prevent switch bounce from causing multiple 
-    keypress detections.
+4.  **Eager Debouncing:**
+    *   The firmware uses an **Eager Debouncing** algorithm. When a key state change is detected, it is immediately 
+    reported to the host.
+    *   After the initial change, further changes for that specific key are ignored for a "cooldown" period.
     *   This is controlled by the `DEBOUNCE_TIME` constant in `src/makefile-options` (default is **5ms**).
+    *   Unlike the previous global delay approach, this doesn't pause the entire scanning process.
 
 #### Theoretical Calculation
 
-The total time for one loop iteration ($T_{loop}$) can be approximated as:
+The total time for one loop iteration ($T_{loop}$) is now significantly reduced as the global debounce delay has 
+been removed:
 
-$$T_{loop} = T_{matrix\_update} + T_{processing} + T_{usb} + T_{debounce}$$
+$$T_{loop} = T_{matrix\_update} + T_{processing} + T_{usb}$$
 
 Where:
 *   $T_{matrix\_update} \approx 1\text{ms}$ (Estimated time for I2C transactions at 400kHz for all columns).
 *   $T_{processing} + T_{usb} < 0.5\text{ms}$ (Under normal conditions).
-*   $T_{debounce} = 5\text{ms}$ (Default).
 
-$$T_{loop} \approx 1\text{ms} + 0.5\text{ms} + 5\text{ms} = 6.5\text{ms}$$
+$$T_{loop} \approx 1\text{ms} + 0.5\text{ms} = 1.5\text{ms}$$
 
 The scan rate ($F_{scan}$) is the reciprocal of the total loop time:
 
-$$F_{scan} = \frac{1}{T_{loop}} \approx \frac{1}{0.0065\text{s}} \approx 154\text{Hz}$$
+$$F_{scan} = \frac{1}{T_{loop}} \approx \frac{1}{0.0015\text{s}} \approx 666\text{Hz}$$
 
 #### Summary
 
-The scan rate is primarily dominated by the `DEBOUNCE_TIME`. By default, the firmware scans the matrix approximately 
-**150-160 times per second**. Reducing the `DEBOUNCE_TIME` or increasing the `TWI_FREQ` will increase the scan rate. 
-The configurable I2C implementation ensures that the overhead from the I/O expander is kept to a minimum, maintaining a 
-high and consistent scan rate even with the split-hand architecture.
+With the implementation of **Eager Debouncing**, the scan rate is no longer limited by a global `DEBOUNCE_TIME` delay. 
+The firmware now scans the matrix as fast as the hardware allows, typically reaching **600-700Hz** at 400kHz I2C. 
+This results in significantly lower input latency, as key presses are transmitted to the host on the very first 
+scan they are detected. Increasing the `TWI_FREQ` to 800kHz can further push the scan rate towards 1000Hz.

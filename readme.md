@@ -16,7 +16,7 @@ alternative to the now-discontinued Teensy 2.0.
 * Optimized for **Adafruit ItsyBitsy 32u4 (5V 16 MHz)** and **MCP23018** I/O expander
 * **Baremetal I2C Implementation**: A custom, lightweight TWI library that replaces standard AVR TWI libraries for reduced code size and improved reliability.
 * **Streamlined USB HID Stack**: Optimized specifically for the ATmega32U4, reducing overhead and improving latency for high-performance keyboard input.
-* **~154 Hz scan rate** (default 5ms debounce)
+* **~666 Hz scan rate** 😈 (default 5ms debounce)
 * Firmware-level layers and macros
 * Modern AVR toolchain support (C17, LTO optimization, atomic operations)
 

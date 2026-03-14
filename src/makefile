@@ -43,8 +43,7 @@ OBJ = $(SRC:%.c=%.o)
 
 
 # . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
-CFLAGS := -mmcu=$(MCU)      # processor type (teensy 2.0); must match real
-			    #   life
+CFLAGS := -mmcu=$(MCU)      # processor type; must match real life
 CFLAGS += -DF_CPU=$(F_CPU)  # processor frequency; must match initialization
 			    #   in source
 # . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .

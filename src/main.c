@@ -39,6 +39,8 @@ bool (*main_kb_was_pressed)[KB_ROWS][KB_COLUMNS] = &_main_kb_was_pressed;
 
 static bool main_kb_was_transparent[KB_ROWS][KB_COLUMNS];
 
+uint32_t main_key_debounce_timers[KB_ROWS][KB_COLUMNS];
+
 uint8_t main_layers_pressed[KB_ROWS][KB_COLUMNS];
 
 uint8_t main_loop_row;
@@ -73,13 +75,9 @@ int main(void) {
 	kb_led_state_ready();
 
 	for (;;) {
-		// swap `main_kb_is_pressed` and `main_kb_was_pressed`, then update
-		bool (*temp)[KB_ROWS][KB_COLUMNS] = main_kb_was_pressed;
-		main_kb_was_pressed = main_kb_is_pressed;
-		main_kb_is_pressed = temp;
-
 		// update matrix and check for errors
-		if (kb_update_matrix(*main_kb_is_pressed)) {
+		bool raw_matrix[KB_ROWS][KB_COLUMNS];
+		if (kb_update_matrix(raw_matrix)) {
 			// matrix update failed - continue to the next iteration
 			// this prevents processing invalid key states
 			main_matrix_error_count++;
@@ -105,25 +103,31 @@ int main(void) {
 		#define was_pressed  main_arg_was_pressed
 		for (row=0; row<KB_ROWS; row++) {
 			for (col=0; col<KB_COLUMNS; col++) {
-				is_pressed = (*main_kb_is_pressed)[row][col];
-				was_pressed = (*main_kb_was_pressed)[row][col];
+				bool raw_pressed = raw_matrix[row][col];
+				was_pressed = (*main_kb_is_pressed)[row][col];
 
-				if (is_pressed != was_pressed) {
-					if (is_pressed) {
-						layer = main_layers_peek(0);
-						main_layers_pressed[row][col] = layer;
-						main_arg_trans_key_pressed = false;
-					} else {
-						layer = main_layers_pressed[row][col];
-						main_arg_trans_key_pressed = main_kb_was_transparent[row][col];
+				if (raw_pressed != was_pressed) {
+					if ((uint32_t)(main_ticks - main_key_debounce_timers[row][col]) >= MAKEFILE_DEBOUNCE_TIME) {
+						main_key_debounce_timers[row][col] = main_ticks;
+						(*main_kb_is_pressed)[row][col] = raw_pressed;
+						is_pressed = raw_pressed;
+
+						if (is_pressed) {
+							layer = main_layers_peek(0);
+							main_layers_pressed[row][col] = layer;
+							main_arg_trans_key_pressed = false;
+						} else {
+							layer = main_layers_pressed[row][col];
+							main_arg_trans_key_pressed = main_kb_was_transparent[row][col];
+						}
+
+						// set remaining vars, and "execute" key
+						main_arg_row          = row;
+						main_arg_col          = col;
+						main_arg_layer_offset = 0;
+						main_exec_key();
+						main_kb_was_transparent[row][col] = main_arg_trans_key_pressed;
 					}
-
-					// set remaining vars, and "execute" key
-					main_arg_row          = row;
-					main_arg_col          = col;
-					main_arg_layer_offset = 0;
-					main_exec_key();
-					main_kb_was_transparent[row][col] = main_arg_trans_key_pressed;
 				}
 			}
 		}
@@ -137,8 +141,8 @@ int main(void) {
 		usb_keyboard_send();
 		usb_keyboard_send_nkro();
 		usb_extra_consumer_send();
-		_delay_ms(MAKEFILE_DEBOUNCE_TIME);
-		main_ticks += MAKEFILE_DEBOUNCE_TIME;
+
+		main_ticks++;
 
 		// update LEDs
 		if (keyboard_leds & (1<<LED_NUM_LOCK_BIT)) { kb_led_num_on(); }
