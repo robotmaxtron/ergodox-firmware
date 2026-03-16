@@ -5,6 +5,7 @@
 
 
 #include <stdbool.h>
+#include <util/delay.h>
 #include <stdint.h>
 #include "../../../lib/pjrc/usb_keyboard/usb_keyboard.h"
 #include "../../../lib/usb/usage-page/keyboard.h"
@@ -12,6 +13,7 @@
 #include "../../../main.h"
 #include "../public.h"
 #include "../private.h"
+#include "../../eeprom_util.h"
 
 // ----------------------------------------------------------------------------
 
@@ -164,42 +166,270 @@ void kbfun_mediakey_press_release(void) {
  *   Tap-Hold / Dual-Role Key
  *
  * [description]
- *   Act as a modifier when held, and as a regular key when tapped.
+ *   Act as a modifier or layer when held, and as a regular key when tapped.
  *   The behavior is determined by the `TAP_HOLD_TIMEOUT` constant.
- *   Note: This implementation tracks the press time for EACH physical key.
+ *   
+ *   Layout bits:
+ *   - 0x1YXX: Layer-Tap (LT) - Layer Y when held, Keycode XX when tapped
+ *   - 0x2YXX: Mod-Tap (MT) - Modifier Y when held, Keycode XX when tapped
  */
 #define TAP_HOLD_TIMEOUT 200
+
+// Modifier table for Mod-Tap (MT)
+static const uint8_t PROGMEM _kb_mt_mod_table[] = {
+	KEY_LeftControl,  // 0
+	KEY_LeftShift,    // 1
+	KEY_LeftAlt,      // 2
+	KEY_LeftGUI,      // 3
+	KEY_RightControl, // 4
+	KEY_RightShift,   // 5
+	KEY_RightAlt,     // 6
+	KEY_RightGUI,     // 7
+};
+
 void kbfun_tap_hold(void) {
 	static uint32_t press_times[KB_ROWS][KB_COLUMNS];
-	uint8_t keycode = kb_layout_get(LAYER, ROW, COL);
-
-	// The keycode from the layout is expected to be a composite:
-	// High byte: Hold keycode (usually a modifier)
-	// Low byte: Tap keycode (regular key)
-	// However, kb_layout_get returns uint8_t.
-	// For this PoC, we will hardcode the behavior or use a lookup.
-	// In a real implementation, the layout would provide both.
+	static uint8_t active_hold_layers[KB_ROWS][KB_COLUMNS];
 	
-	// Let's assume for this example:
-	// Hold = Left Control
-	// Tap = Escape
-	uint8_t hold_keycode = KEY_LeftControl;
-	uint8_t tap_keycode = KEY_Escape;
+	uint16_t keycode = kb_layout_get(LAYER, ROW, COL);
+	uint8_t type = (keycode >> 12) & 0xF;
+	uint8_t param = (keycode >> 8) & 0xF;
+	uint8_t tap_kc = keycode & 0xFF;
 
 	if (IS_PRESSED) {
 		press_times[ROW][COL] = main_ticks;
-		// Press the hold key immediately
-		_kbfun_press_release(true, hold_keycode);
+		
+		if (type == 1) { // Layer-Tap
+			active_hold_layers[ROW][COL] = main_layers_push(param, eStickyNone);
+		} else if (type == 2) { // Mod-Tap
+			if (param < (sizeof(_kb_mt_mod_table)/sizeof(uint8_t))) {
+				uint8_t mod = pgm_read_byte(&_kb_mt_mod_table[param]);
+				_kbfun_press_release(true, mod);
+			}
+		}
 	} else {
 		uint32_t elapsed = main_ticks - press_times[ROW][COL];
-		_kbfun_press_release(false, hold_keycode);
+		
+		if (type == 1) { // Layer-Tap
+			main_layers_pop_id(active_hold_layers[ROW][COL]);
+			active_hold_layers[ROW][COL] = 0;
+		} else if (type == 2) { // Mod-Tap
+			if (param < (sizeof(_kb_mt_mod_table)/sizeof(uint8_t))) {
+				uint8_t mod = pgm_read_byte(&_kb_mt_mod_table[param]);
+				_kbfun_press_release(false, mod);
+			}
+		}
 
 		if (elapsed < TAP_HOLD_TIMEOUT) {
 			// It was a tap - send the tap keycode
-			_kbfun_press_release(true, tap_keycode);
+			_kbfun_press_release(true, tap_kc);
 			usb_keyboard_send();
-			_delay_ms(5); // Small delay to ensure the OS sees it
-			_kbfun_press_release(false, tap_keycode);
+			_delay_ms(2); // Reduced delay
+			_kbfun_press_release(false, tap_kc);
+			usb_keyboard_send();
+		}
+	}
+}
+
+/*
+ * [name]
+ *   Macro
+ *
+ * [description]
+ *   Execute a sequence of keycodes when the key is pressed.
+ *   The keycode from the layout is an index into the macro table.
+ */
+#define MAX_MACROS 32
+#define MAX_MACRO_LENGTH 16
+
+static const uint8_t PROGMEM _kb_macro_table[MAX_MACROS][MAX_MACRO_LENGTH] = {
+	{ KEY_h_H, KEY_e_E, KEY_l_L, KEY_l_L, KEY_o_O, 0 }, // Macro 0: "hello"
+};
+
+void kbfun_macro(void) {
+	if (IS_PRESSED) {
+		uint16_t macro_val = kb_layout_get(LAYER, ROW, COL);
+		uint8_t macro_id = macro_val & 0x7FFF;
+
+		if (macro_id < MAX_MACROS) {
+			for (uint8_t i = 0; i < MAX_MACRO_LENGTH; i++) {
+				uint8_t keycode = pgm_read_byte(&_kb_macro_table[macro_id][i]);
+				if (keycode == 0) break;
+				_kbfun_press_release(true, keycode);
+				usb_keyboard_send();
+				_kbfun_press_release(false, keycode);
+				usb_keyboard_send();
+			}
+		}
+	}
+}
+
+void kbfun_save_default_layer(void) {
+	if (IS_PRESSED) {
+		uint8_t current_layer = main_layers_peek(0);
+		eeprom_util_save_default_layer(current_layer);
+	}
+}
+
+void kbfun_layer_action(void) {
+	static uint8_t active_ids[KB_ROWS][KB_COLUMNS];
+	uint16_t keycode = kb_layout_get(LAYER, ROW, COL);
+	uint8_t type = (keycode >> 12) & 0xF;
+	uint8_t layer_to_act = (keycode >> 4) & 0xF;
+
+	if (IS_PRESSED) {
+		switch (type) {
+			case 3: // TO
+				// Clear all active layers except the base
+				while (main_layers_peek(0) != 0) {
+					main_layers_pop_top();
+				}
+				active_ids[ROW][COL] = main_layers_push(layer_to_act, eStickyNone);
+				break;
+			case 4: // MO
+				active_ids[ROW][COL] = main_layers_push(layer_to_act, eStickyNone);
+				break;
+			case 5: // OSL
+				active_ids[ROW][COL] = main_layers_push(layer_to_act, eStickyOnceUp);
+				break;
+		}
+	} else {
+		switch (type) {
+			case 4: // MO
+				main_layers_pop_id(active_ids[ROW][COL]);
+				active_ids[ROW][COL] = 0;
+				break;
+			case 3: // TO
+			case 5: // OSL
+				// Release does nothing for TO/OSL
+				break;
+		}
+	}
+}
+
+#define LEADER_TIMEOUT 1000
+#define MAX_LEADER_SEQUENCE 5
+#define MAX_LEADER_SEQUENCES 8
+
+typedef struct {
+	uint8_t sequence[MAX_LEADER_SEQUENCE];
+	uint8_t length;
+	uint8_t target_macro_id; // For now, trigger a macro
+} leader_sequence_t;
+
+static const leader_sequence_t _leader_sequences[MAX_LEADER_SEQUENCES] = {
+	{{KEY_f_F, KEY_w_W}, 2, 0}, // Leader + F + W -> Macro 0 ("hello")
+};
+
+static uint32_t leader_start_ticks = 0;
+static uint8_t leader_buffer[MAX_LEADER_SEQUENCE];
+static uint8_t leader_buffer_len = 0;
+
+void kbfun_leader(void) {
+	if (IS_PRESSED) {
+		leader_key_active = true;
+		leader_start_ticks = main_ticks;
+		leader_buffer_len = 0;
+	}
+}
+
+static void _leader_execute_macro(uint8_t macro_id) {
+	extern const uint8_t _kb_macro_table[MAX_MACROS][MAX_MACRO_LENGTH];
+	if (macro_id < MAX_MACROS) {
+		for (uint8_t i = 0; i < MAX_MACRO_LENGTH; i++) {
+			uint8_t keycode = pgm_read_byte(&_kb_macro_table[macro_id][i]);
+			if (keycode == 0) break;
+			_kbfun_press_release(true, keycode);
+			usb_keyboard_send();
+			_kbfun_press_release(false, keycode);
+			usb_keyboard_send();
+		}
+	}
+}
+
+void _leader_key_process(void) {
+	if (!leader_key_active) return;
+
+	// Check timeout
+	if (main_ticks - leader_start_ticks > LEADER_TIMEOUT) {
+		leader_key_active = false;
+		return;
+	}
+
+	if (IS_PRESSED) {
+		uint16_t keycode = kb_layout_get(LAYER, ROW, COL);
+		// We only capture simple keycodes for sequences
+		if (keycode > 0 && keycode < 0xFF) {
+			if (leader_buffer_len < MAX_LEADER_SEQUENCE) {
+				leader_buffer[leader_buffer_len++] = (uint8_t)keycode;
+				
+				// Reset timeout on each keypress
+				leader_start_ticks = main_ticks;
+
+				// Check for matches
+				for (uint8_t i = 0; i < MAX_LEADER_SEQUENCES; i++) {
+					if (_leader_sequences[i].length == leader_buffer_len) {
+						bool match = true;
+						for (uint8_t j = 0; j < leader_buffer_len; j++) {
+							if (_leader_sequences[i].sequence[j] != leader_buffer[j]) {
+								match = false;
+								break;
+							}
+						}
+						if (match) {
+							_leader_execute_macro(_leader_sequences[i].target_macro_id);
+							leader_key_active = false;
+							return;
+						}
+					}
+				}
+			} else {
+				// Buffer full, no match found
+				leader_key_active = false;
+			}
+		} else if (keycode == LEADER) {
+            // Ignore leader key itself if pressed again? 
+            // Or maybe cancel? For now just ignore.
+		} else {
+            // Complex key pressed during leader sequence, cancel leader
+            leader_key_active = false;
+        }
+	}
+}
+
+/*
+ * [name]
+ *   Auto Shift
+ *
+ * [description]
+ *   When tapped, acts as a normal key. When held longer than
+ *   AUTO_SHIFT_TIMEOUT, acts as the shifted version of that key.
+ */
+#ifndef AUTO_SHIFT_TIMEOUT
+#define AUTO_SHIFT_TIMEOUT 175
+#endif
+
+void kbfun_autoshift(void) {
+	static uint32_t press_times[KB_ROWS][KB_COLUMNS];
+	uint8_t keycode = kb_layout_get(LAYER, ROW, COL);
+
+	if (IS_PRESSED) {
+		press_times[ROW][COL] = main_ticks;
+	} else {
+		uint32_t elapsed = main_ticks - press_times[ROW][COL];
+		if (elapsed >= AUTO_SHIFT_TIMEOUT) {
+			_kbfun_press_release(true, KEY_LeftShift);
+			_kbfun_press_release(true, keycode);
+			usb_keyboard_send();
+			_delay_ms(2);
+			_kbfun_press_release(false, keycode);
+			_kbfun_press_release(false, KEY_LeftShift);
+			usb_keyboard_send();
+		} else {
+			_kbfun_press_release(true, keycode);
+			usb_keyboard_send();
+			_delay_ms(2);
+			_kbfun_press_release(false, keycode);
 			usb_keyboard_send();
 		}
 	}

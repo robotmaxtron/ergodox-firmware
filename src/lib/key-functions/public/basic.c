@@ -176,6 +176,31 @@ static void layer_toggle(uint8_t local_id) {
 	}
 }
 
+static void layer_to(uint8_t local_id) {
+	if (local_id == 0 || local_id > MAX_LAYER_PUSH_POP_FUNCTIONS)
+		return;
+	uint8_t keycode = kb_layout_get(LAYER, ROW, COL);
+	// Pop all active layers tracked in layer_ids
+	for (uint8_t i = 1; i <= MAX_LAYER_PUSH_POP_FUNCTIONS; i++) {
+		layer_ids[i] = 0;
+	}
+	// Also pop any sticky layers that might not be tracked in layer_ids
+	while (main_layers_peek(0) != 0) {
+		main_layers_pop_top();
+	}
+	layer_ids[local_id] = main_layers_push(keycode, eStickyNone);
+}
+
+static void layer_momentary(uint8_t local_id) {
+	if (local_id == 0 || local_id > MAX_LAYER_PUSH_POP_FUNCTIONS)
+		return;
+	if (IS_PRESSED) {
+		layer_push(local_id);
+	} else {
+		layer_pop(local_id);
+	}
+}
+
 /*
  * [name]
  *   Layer push #1
@@ -636,6 +661,44 @@ void kbfun_layer_sticky_10  (void) {
 void kbfun_layer_pop_10(void) {
 	layer_pop(10);
 }
+
+/*
+ * [name]
+ *   Layer to #1
+ *
+ * [description]
+ *   Deactivates all other layers and activates the layer value specified in
+ *   the keymap for this element.
+ */
+void kbfun_layer_to_1(void) { layer_to(1); }
+void kbfun_layer_to_2(void) { layer_to(2); }
+void kbfun_layer_to_3(void) { layer_to(3); }
+void kbfun_layer_to_4(void) { layer_to(4); }
+void kbfun_layer_to_5(void) { layer_to(5); }
+void kbfun_layer_to_6(void) { layer_to(6); }
+void kbfun_layer_to_7(void) { layer_to(7); }
+void kbfun_layer_to_8(void) { layer_to(8); }
+void kbfun_layer_to_9(void) { layer_to(9); }
+void kbfun_layer_to_10(void) { layer_to(10); }
+
+/*
+ * [name]
+ *   Layer momentary #1
+ *
+ * [description]
+ *   Activates the layer value specified in the keymap for this element when
+ *   pressed, and deactivates it when released.
+ */
+void kbfun_layer_momentary_1(void) { layer_momentary(1); }
+void kbfun_layer_momentary_2(void) { layer_momentary(2); }
+void kbfun_layer_momentary_3(void) { layer_momentary(3); }
+void kbfun_layer_momentary_4(void) { layer_momentary(4); }
+void kbfun_layer_momentary_5(void) { layer_momentary(5); }
+void kbfun_layer_momentary_6(void) { layer_momentary(6); }
+void kbfun_layer_momentary_7(void) { layer_momentary(7); }
+void kbfun_layer_momentary_8(void) { layer_momentary(8); }
+void kbfun_layer_momentary_9(void) { layer_momentary(9); }
+void kbfun_layer_momentary_10(void) { layer_momentary(10); }
 
 /*
  * [name]

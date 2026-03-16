@@ -24,13 +24,6 @@
 *     with the kbfun_shift_press_release() behavior which implicitly adds the
 *     shift down modifier to output symbols that require it without knowledge
 *     of the virtual sticky state maintained by the operating system.
-*   The ErgoDox Layout Configurator layout that best approximates the layout
-*     defined in this file is available here:
-*     https://www.massdrop.com/ext/ergodox/?referer=EAZJPJ&hash=f26761358ba99e21ae937173da512849
-*     The differences are mainly the use of layer toggles instead of sticky
-*     layer keys and many of the symbols add the kbfun_shift_press_release()
-*     which is not accessible for all keys in the cofigurator (as of
-*     2013-04-10).
 * -----------------------------------------------------------------------------
 * -------------------------------------------------------------------------- */
 #include <stdint.h>
@@ -74,7 +67,7 @@ void kbfun_layer_pop_all(void) {
 // ----------------------------------------------------------------------------
 
 // LAYOUT ---------------------------------------------------------------------
-const uint8_t PROGMEM _kb_layout[KB_LAYERS][KB_ROWS][KB_COLUMNS] = {
+const uint16_t PROGMEM _kb_layout[KB_LAYERS][KB_ROWS][KB_COLUMNS] = {
 // LAYER 0
 KB_MATRIX_LAYER(
 	// unused

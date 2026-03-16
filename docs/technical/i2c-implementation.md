@@ -44,11 +44,21 @@ This implementation replaces direct register manipulation within board-specific 
 `uint8_t i2c_read_nack(void)`
 - Reads a byte from the target and sends a NACK (Not Acknowledge) to signal the end of the read operation.
 
+### Error Recovery
+The following functions are part of the robust error recovery system:
+
+`void twi_reset(void)`
+- Disables and re-initializes the TWI hardware module.
+
+`void twi_bus_reset(void)`
+- Performs a manual bus reset by bit-banging SCL to clear any hung target devices (e.g., if a device is stuck pulling SDA low).
+- Re-initializes TWI hardware after the reset sequence.
+
 ## Improvements and Benefits
 
 1. **Decoupling**: The keyboard logic no longer needs to know about TWI registers (`TWCR`, `TWDR`, `TWSR`). It interacts with a high-level API.
 2. **Predictable Frequency**: By using `i2c_init(400000)`, the bus speed is explicitly set to 400kHz (Fast-mode), ensuring consistent performance across different build environments.
-3. **Error Handling**: The `i2c_start` and `i2c_write` functions provide immediate feedback on whether the communication was successful, allowing the firmware to handle device disconnects or bus errors gracefully.
+3. **Error Handling & Recovery**: The `i2c_start` and `i2c_write` functions provide immediate feedback on communication success. In case of persistent failures, the firmware can automatically trigger `twi_bus_reset()` to restore bus functionality without a power cycle.
 4. **Code Reuse**: The same `i2c_controller.c` library can be used for other I²C devices that might be added to the keyboard in the future (e.g., OLED displays, ambient light sensors).
 5. **Scan Rate Impact**: Using a 400kHz bus speed (Fast-mode) reduces the time spent in I²C transactions, allowing for a higher keyboard scan rate. See [Scan Rate Calculation](scan-rate.md) for more details.
 

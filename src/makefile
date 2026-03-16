@@ -11,13 +11,30 @@
 
 include makefile-options
 
+# --- TARGET override for simulation
+ifeq ($(SIMULATION),1)
+	TARGET := firmware-sim
+else
+	TARGET := $(strip $(TARGET))
+endif
+
+# firmware stuff
+SRC  := $(wildcard *.c)
+$(info TARGET is $(TARGET))
+$(info SRC is $(SRC))
+
+# --- simulation support
+ifeq ($(SIMULATION),1)
+	SRC += ../tests/simulation/usb_keyboard_mock.c
+	CFLAGS += -DSIMULATION
+else
+	SRC += $(wildcard lib/pjrc/usb_keyboard/*.c)
+endif
+
 FORMAT := ihex        # the program binary's format
 MCU    := atmega32u4  # processor type (for ItsyBitsy 32u4); must match real life
 BOARD  := itsybitsy_32u4  # see the libraries you're using for what's available
 F_CPU  := 16000000    # processor speed, in Hz (ItsyBitsy 32u4 5V 16MHz)
-
-# firmware stuff
-SRC  := $(wildcard *.c)
 # keyboard and layout stuff
 # --- remove whitespace from vars
 KEYBOARD := $(strip $(KEYBOARD))
@@ -38,16 +55,23 @@ SRC += $(wildcard lib/*.c)
 SRC += $(wildcard lib/*/*.c)
 SRC += $(wildcard lib/*/*/*.c)
 SRC += $(wildcard lib/*/*/*/*.c)
+# --- filter out lib/pjrc/usb_keyboard/ if in simulation mode
+ifeq ($(SIMULATION),1)
+	SRC := $(filter-out lib/pjrc/usb_keyboard/%.c,$(SRC))
+endif
 
 OBJ = $(SRC:%.c=%.o)
 
 
 # . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 CFLAGS := -mmcu=$(MCU)      # processor type; must match real life
+CFLAGS += -I.
+CFLAGS += -I..
 CFLAGS += -DF_CPU=$(F_CPU)  # processor frequency; must match initialization
 			    #   in source
 # . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 CFLAGS += -DMAKEFILE_BOARD='$(strip $(BOARD))'
+CFLAGS += -DMAKEFILE_BOARD_$(strip $(BOARD))
 CFLAGS += -DMAKEFILE_KEYBOARD='$(strip $(KEYBOARD))'
 CFLAGS += -DMAKEFILE_KEYBOARD_LAYOUT='$(strip $(LAYOUT))'
 CFLAGS += -DMAKEFILE_DEBOUNCE_TIME='$(strip $(DEBOUNCE_TIME))'
@@ -103,19 +127,22 @@ FORMAT := $(strip $(FORMAT))
 # -----------------------------------------------------------------------------
 # -----------------------------------------------------------------------------
 
-.PHONY: all clean
+.PHONY: all clean simulation
 
 all: $(TARGET).hex $(TARGET).eep
+
+simulation:
+	$(MAKE) SIMULATION=1 TARGET=firmware-sim all
 	@echo
 	@echo '---------------------------------------------------------------'
 	@echo '------- done --------------------------------------------------'
 	@echo
-	$(SIZE) --target=$(FORMAT) $(TARGET).hex
+	$(SIZE) --target=$(FORMAT) $(TARGET)-sim.hex
 	@echo
-	$(SIZE) --target=$(FORMAT) $(TARGET).eep
+	$(SIZE) --target=$(FORMAT) $(TARGET)-sim.eep
 	@echo
-	@echo 'you can load "$(TARGET).hex" and "$(TARGET).eep" onto the'
-	@echo 'ItsyBitsy 32u4 using the Arduino IDE or avrdude'
+	@echo 'you can use "$(TARGET)-sim.hex" with the simulation tools in'
+	@echo '"tests/simulation/"'
 	@echo
 	@echo '---------------------------------------------------------------'
 	@echo
@@ -129,7 +156,7 @@ clean:
 
 .SECONDARY:
 
-%.hex: %.elf
+$(TARGET).hex: $(TARGET).elf
 	@echo
 	@echo --- making $@ ---
 	# from the WinAVR makefile template (modified)
@@ -137,7 +164,7 @@ clean:
 		-R .eeprom -R .fuse -R .lock -R .signature \
 		$< $@
 
-%.eep: %.elf
+$(TARGET).eep: $(TARGET).elf
 	@echo
 	@echo --- making $@ ---
 	# from the WinAVR makefile template (modified)
@@ -148,7 +175,7 @@ clean:
 		--no-change-warnings \
 		$< $@ || exit 0
 
-%.elf: $(OBJ)
+$(TARGET).elf: $(OBJ)
 	@echo
 	@echo --- making $@ ---
 	$(CC) $(strip $(CFLAGS)) $(strip $(LDFLAGS)) $^ --output $@
@@ -156,6 +183,7 @@ clean:
 %.o: %.c
 	@echo
 	@echo --- making $@ ---
+	mkdir -p $(dir $@)
 	$(CC) -c $(strip $(CFLAGS)) $(strip $(GENDEPFLAGS)) $< -o $@ 
 
 # -----------------------------------------------------------------------------

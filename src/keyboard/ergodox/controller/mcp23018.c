@@ -56,7 +56,8 @@ uint8_t mcp23018_init(void) {
 	// - unused: input : 1
 	// - input: input : 1
 	// - driving: output : 0
-	twi_start();
+	ret = twi_start();
+	if (ret) goto out;
 	ret = twi_send(TWI_ADDR_WRITE);
 	if (ret) goto out;  // make sure we got an ACK
 	ret = twi_send(IODIRA);
@@ -78,7 +79,8 @@ uint8_t mcp23018_init(void) {
 	// - unused: on : 1
 	// - input: on: 1
 	// - driving: off: 0
-	twi_start();
+	ret = twi_start();
+	if (ret) goto out;
 	ret = twi_send(TWI_ADDR_WRITE);
 	if (ret) goto out;  // make sure we got an ACK
 	ret = twi_send(GPPUA);
@@ -100,19 +102,22 @@ uint8_t mcp23018_init(void) {
 	// - SEQOP = 0 (sequential operation enabled)
 	// - DISSLW = 1 (slew rate control disabled for high speed)
 	// - ODR = 1 (open-drain output - important for MCP23018)
-	twi_start();
+	ret = twi_start();
+	if (ret) goto out;
 	ret = twi_send(TWI_ADDR_WRITE);
 	if (ret) goto out;
 	ret = twi_send(IOCON);
 	if (ret) goto out;
 	ret = twi_send(0b00010100);
+	if (ret) goto out;
 	twi_stop();
 
 	// set logical value (doesn't matter on inputs)
 	// - unused: hi-Z: 1
 	// - input: hi-Z: 1
 	// - driving: hi-Z: 1
-	twi_start();
+	ret = twi_start();
+	if (ret) goto out;
 	ret = twi_send(TWI_ADDR_WRITE);
 	if (ret) goto out;  // make sure we got an ACK
 	ret = twi_send(OLATA);
@@ -124,7 +129,7 @@ uint8_t mcp23018_init(void) {
 	twi_stop();
 
 out:
-	twi_stop();
+	if (ret) twi_stop();
 	return ret;
 }
 
@@ -137,18 +142,25 @@ out:
 #endif
 uint8_t mcp23018_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
 	static bool initialized = false;
+	static uint8_t error_count = 0;
 	uint8_t ret = 0, data;
 
 	// initialize once on first call or retry on error
 	if (!initialized) {
+		twi_bus_reset();
 		ret = mcp23018_init();
 		if (ret == 0) {
 			initialized = true;
+			error_count = 0;
 		}
 	}
 
 	// if there was an error
 	if (ret) {
+		error_count++;
+		if (error_count > 10) {
+			initialized = false; // force full reset on next call
+		}
 		// clear our part of the matrix
 		for (uint8_t row=0; row<KB_ROWS; row++)
 			for (uint8_t col=0; col<(KB_COLUMNS/2); col++)
@@ -164,18 +176,28 @@ uint8_t mcp23018_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
 	#if MCP23018__DRIVE_ROWS
 		for (uint8_t row=0; row<KB_ROWS; row++) {
 			// update row and prepare for read in one transaction
-			twi_start();
-			twi_send(TWI_ADDR_WRITE);
-			twi_send(GPIOB);
-			twi_send( 0xFF & ~(1<<((KB_ROWS-1)-row)) );
+			ret = twi_start();
+			if (ret) goto out_error;
+			ret = twi_send(TWI_ADDR_WRITE);
+			if (ret) goto out_error;
+			ret = twi_send(GPIOB);
+			if (ret) goto out_error;
+			ret = twi_send( 0xFF & ~(1<<((KB_ROWS-1)-row)) );
+			if (ret) goto out_error;
 			
-			twi_start(); // repeated start
-			twi_send(TWI_ADDR_WRITE);
-			twi_send(GPIOA);
+			ret = twi_start(); // repeated start
+			if (ret) goto out_error;
+			ret = twi_send(TWI_ADDR_WRITE);
+			if (ret) goto out_error;
+			ret = twi_send(GPIOA);
+			if (ret) goto out_error;
 			
-			twi_start(); // repeated start
-			twi_send(TWI_ADDR_READ);
-			twi_read(&data, 0);  // send NACK
+			ret = twi_start(); // repeated start
+			if (ret) goto out_error;
+			ret = twi_send(TWI_ADDR_READ);
+			if (ret) goto out_error;
+			ret = twi_read(&data, 0);  // send NACK
+			if (ret) goto out_error;
 			twi_stop();
 
 			// update matrix
@@ -185,27 +207,41 @@ uint8_t mcp23018_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
 		}
 
 		// set all rows hi-Z: 1
-		twi_start();
-		twi_send(TWI_ADDR_WRITE);
-		twi_send(GPIOB);
-		twi_send(0xFF);
+		ret = twi_start();
+		if (ret) goto out_error;
+		ret = twi_send(TWI_ADDR_WRITE);
+		if (ret) goto out_error;
+		ret = twi_send(GPIOB);
+		if (ret) goto out_error;
+		ret = twi_send(0xFF);
+		if (ret) goto out_error;
 		twi_stop();
 
 	#elif MCP23018__DRIVE_COLUMNS
 		for (uint8_t col=0; col<(KB_COLUMNS/2); col++) {
 			// update column and prepare for read in one transaction
-			twi_start();
-			twi_send(TWI_ADDR_WRITE);
-			twi_send(GPIOA);
-			twi_send( 0xFF & ~(1<<col) );
+			ret = twi_start();
+			if (ret) goto out_error;
+			ret = twi_send(TWI_ADDR_WRITE);
+			if (ret) goto out_error;
+			ret = twi_send(GPIOA);
+			if (ret) goto out_error;
+			ret = twi_send( 0xFF & ~(1<<col) );
+			if (ret) goto out_error;
 			
-			twi_start(); // repeated start
-			twi_send(TWI_ADDR_WRITE);
-			twi_send(GPIOB);
+			ret = twi_start(); // repeated start
+			if (ret) goto out_error;
+			ret = twi_send(TWI_ADDR_WRITE);
+			if (ret) goto out_error;
+			ret = twi_send(GPIOB);
+			if (ret) goto out_error;
 			
-			twi_start(); // repeated start
-			twi_send(TWI_ADDR_READ);
-			twi_read(&data, 0);  // send NACK
+			ret = twi_start(); // repeated start
+			if (ret) goto out_error;
+			ret = twi_send(TWI_ADDR_READ);
+			if (ret) goto out_error;
+			ret = twi_read(&data, 0);  // send NACK
+			if (ret) goto out_error;
 			twi_stop();
 
 			// update matrix
@@ -215,10 +251,14 @@ uint8_t mcp23018_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
 		}
 
 		// set all columns hi-Z: 1
-		twi_start();
-		twi_send(TWI_ADDR_WRITE);
-		twi_send(GPIOA);
-		twi_send(0xFF);
+		ret = twi_start();
+		if (ret) goto out_error;
+		ret = twi_send(TWI_ADDR_WRITE);
+		if (ret) goto out_error;
+		ret = twi_send(GPIOA);
+		if (ret) goto out_error;
+		ret = twi_send(0xFF);
+		if (ret) goto out_error;
 		twi_stop();
 
 	#endif
@@ -226,6 +266,15 @@ uint8_t mcp23018_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
 	// /update our part of the matrix
 	// --------------------------------------------------------------------
 
-	return ret;  // success
+	error_count = 0; // reset error count on success
+	return 0;  // success
+
+out_error:
+	twi_stop();
+	error_count++;
+	if (error_count > 10) {
+		initialized = false;
+	}
+	return ret;
 }
 

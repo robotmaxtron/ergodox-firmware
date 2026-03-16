@@ -157,6 +157,13 @@
 #define _esc                KEY_Escape
 #define _insert             KEY_Insert
 
+
+// ----------------------------------------------------------------------------
+// macros
+// ----------------------------------------------------------------------------
+
+#define KB_MACRO(n)         (0x8000 | (n))
+
 // modifier
 #define _altL               KEY_LeftAlt
 #define _altR               KEY_RightAlt

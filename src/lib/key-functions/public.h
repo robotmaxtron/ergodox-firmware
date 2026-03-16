@@ -48,6 +48,26 @@
 	void kbfun_layer_pop_8   (void);
 	void kbfun_layer_pop_9   (void);
 	void kbfun_layer_pop_10  (void);
+	void kbfun_layer_to_1    (void);
+	void kbfun_layer_to_2    (void);
+	void kbfun_layer_to_3    (void);
+	void kbfun_layer_to_4    (void);
+	void kbfun_layer_to_5    (void);
+	void kbfun_layer_to_6    (void);
+	void kbfun_layer_to_7    (void);
+	void kbfun_layer_to_8    (void);
+	void kbfun_layer_to_9    (void);
+	void kbfun_layer_to_10   (void);
+	void kbfun_layer_momentary_1  (void);
+	void kbfun_layer_momentary_2  (void);
+	void kbfun_layer_momentary_3  (void);
+	void kbfun_layer_momentary_4  (void);
+	void kbfun_layer_momentary_5  (void);
+	void kbfun_layer_momentary_6  (void);
+	void kbfun_layer_momentary_7  (void);
+	void kbfun_layer_momentary_8  (void);
+	void kbfun_layer_momentary_9  (void);
+	void kbfun_layer_momentary_10 (void);
 	void kbfun_layer_toggle_1   (void);
 	void kbfun_layer_toggle_2   (void);
 	void kbfun_layer_toggle_3   (void);
@@ -65,11 +85,18 @@
 
 	// special
 	void kbfun_shift_press_release           (void);
+	void kbfun_autoshift                     (void);
 	void kbfun_2_keys_capslock_press_release (void);
 	void kbfun_layer_push_numpad             (void);
 	void kbfun_layer_pop_numpad              (void);
 	void kbfun_mediakey_press_release        (void);
 	void kbfun_tap_hold                      (void);
+	void kbfun_macro                         (void);
+	void kbfun_save_default_layer            (void);
+	void kbfun_layer_action                  (void);
+	void kbfun_mouse_move                    (void);
+	void kbfun_mouse_button                  (void);
+	void kbfun_leader                        (void);
 
 #endif
 

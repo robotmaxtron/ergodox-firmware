@@ -6,6 +6,23 @@ build/
 *.hex
 *.eep
 *.map
+*.bin
+*.lss
+*.sym
+
+# Compiled Libraries
+*.a
+*.lib
+*.so
+*.dll
+*.dylib
+
+# Executables
+*.exe
+*.out
+*.app
+build-scripts/gen-layout
+build-scripts/gen-ui-info
 
 # IDE files
 .idea/
@@ -17,3 +34,6 @@ build/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Dependencies
+node_modules/

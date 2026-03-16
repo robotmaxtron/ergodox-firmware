@@ -9,6 +9,7 @@
 
 	#include <stdint.h>
 	#include <avr/pgmspace.h>
+	#include "../../../lib/usb/usage-page/keyboard--tap-hold.h"
 	#include "../../../lib/data-types/misc.h"
 	#include "../../../lib/key-functions/public.h"
 	#include "../matrix.h"
@@ -44,34 +45,21 @@
 	 */
 
 	#ifndef kb_layout_get
-		extern const uint8_t PROGMEM \
-			       _kb_layout[KB_LAYERS][KB_ROWS][KB_COLUMNS];
+		extern const uint16_t PROGMEM \
+				       _kb_layout[KB_LAYERS][KB_ROWS][KB_COLUMNS];
 
 		#define kb_layout_get(layer,row,column) \
-			( (uint8_t) \
-			  pgm_read_byte(&( \
+			( (uint16_t) \
+			  pgm_read_word(&( \
 				_kb_layout[layer][row][column] )) )
 	#endif
 
 	#ifndef kb_layout_press_get
-		extern const void_funptr_t PROGMEM \
-			_kb_layout_press[KB_LAYERS][KB_ROWS][KB_COLUMNS];
-
-		#define kb_layout_press_get(layer,row,column) \
-			( (void_funptr_t) \
-			  pgm_read_word(&( \
-				_kb_layout_press[layer][row][column] )) )
+		#define kb_layout_press_get(layer,row,column) NULL
 	#endif
 
 	#ifndef kb_layout_release_get
-		extern const void_funptr_t PROGMEM \
-			_kb_layout_release[KB_LAYERS][KB_ROWS][KB_COLUMNS];
-
-		#define kb_layout_release_get(layer,row,column) \
-			( (void_funptr_t) \
-			  pgm_read_word(&( \
-				_kb_layout_release[layer][row][column] )) )
-
+		#define kb_layout_release_get(layer,row,column) NULL
 	#endif
 
 #endif

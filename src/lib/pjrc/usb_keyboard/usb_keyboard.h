@@ -5,10 +5,7 @@
 
 void usb_init(void);			// initialize everything
 extern volatile uint8_t usb_configuration;
-static uint8_t usb_configured(void)
-{
-	return usb_configuration;
-}
+uint8_t usb_configured(void);
 
 int8_t usb_keyboard_press(uint8_t key, uint8_t modifier);
 int8_t usb_keyboard_send(void);
@@ -20,6 +17,10 @@ extern volatile uint8_t keyboard_leds;
 
 extern uint16_t consumer_key;
 extern uint16_t system_key;
+
+#include "../../usb/mouse.h"
+extern usb_mouse_report_t mouse_report;
+int8_t usb_mouse_send(void);
 
 // This file does not include the HID debug functions, so these empty
 // macros replace them with nothing, so users can compile code that

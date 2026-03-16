@@ -43,6 +43,14 @@ test_mcp23018: $(UNIT_TEST_DIR)/test_mcp23018.c $(SRC_DIR)/keyboard/ergodox/cont
 	@echo "Building test_mcp23018..."
 	$(CC) $(CFLAGS) $^ -o $@
 
+test_macros: $(UNIT_TEST_DIR)/test_macros.c $(UNITY_SRC)
+	@echo "Building test_macros..."
+	$(CC) $(CFLAGS) $^ -o $@
+
+test_autoshift: $(UNIT_TEST_DIR)/test_autoshift.c $(UNITY_SRC)
+	@echo "Building test_autoshift..."
+	$(CC) $(CFLAGS) $^ -o $@
+
 # Run all tests
 run_tests: $(TEST_NAMES)
 	@for test in $(TEST_NAMES); do \

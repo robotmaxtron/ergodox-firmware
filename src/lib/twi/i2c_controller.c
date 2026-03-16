@@ -1,6 +1,6 @@
 #include "i2c_controller.h"
 
-#include <avr/iom32u4.h>
+#include <avr/io.h>
 #include <util/twi.h>
 
 void i2c_init(uint32_t scl_freq) {

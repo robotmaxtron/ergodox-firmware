@@ -20,14 +20,16 @@ the project.
 *   **[I²C Bus Speed](technical/i2c-bus-speed.md)**: How to configure the I²C bus for 800kHz operation.
 *   **[I/O Expander Optimizations](technical/io-expander-optimizations.md)**: Technical details on the MCP23018 communication efficiency.
 *   **[Scan Rate Calculation](technical/scan-rate.md)**: Explanation of the keyboard scan rate and how it is determined.
+*   **[Performance Benchmarks](technical/performance-benchmarks.md)**: Benchmarking methodology and results.
 *   **[NKRO Implementation](technical/nkro-implementation.md)**: Details on the N-Key Rollover implementation.
 *   **[Testing Strategy](technical/testing-strategy.md)**: Overview of the unit and functional testing framework.
+*   **[Simulation vs. Hardware](technical/simulation-vs-hardware.md)**: Technical breakdown of simulation capabilities using `avr8js`.
 *   **[Library Overview](technical/lib.md)**: Overview of the `src/lib` directory.
 *   **[PJRC USB Stack](technical/pjrc.md)**: Information about the included PJRC code.
 
 ## 🗒 Project Status
 
-*   **[Future TODO](TODO.md)**: Upcoming features and planned improvements.
+*   **[Development Roadmap](ROADMAP.md)**: Upcoming features and planned improvements.
 
 ## 🔌 Hardware Documentation
 

@@ -18,11 +18,12 @@
 	#endif
 
 	#ifndef TWI_TIMEOUT
-		#define TWI_TIMEOUT 10000  // timeout iterations for blocking operations
+		#define TWI_TIMEOUT 1000  // timeout iterations for blocking operations
 	#endif
 
 	// TWI status codes (error returns)
 	#define TWI_ERROR_TIMEOUT 0xFF
+	#define TWI_ERROR_NACK    0xFE
 
 	// --------------------------------------------------------------------
 
@@ -32,6 +33,7 @@
 	uint8_t twi_send     (uint8_t data);
 	uint8_t twi_read     (uint8_t * data, uint8_t send_ack);
 	void    twi_reset    (void);
+	void    twi_bus_reset(void);
 	uint8_t twi_write    (uint8_t address, uint8_t * data, uint8_t length);
 	uint8_t twi_read_buf (uint8_t address, uint8_t * data, uint8_t length);
 

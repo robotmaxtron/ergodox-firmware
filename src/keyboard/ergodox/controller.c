@@ -30,11 +30,16 @@ uint8_t kb_init(void) {
  * - error: number of the function that failed
  */
 uint8_t kb_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]) {
+	uint8_t ret = 0;
+	
+	// Left hand (ItsyBitsy 32u4 direct scan)
 	if (itsybitsy_update_matrix(matrix))
-		return 1;
-	if (mcp23018_update_matrix(matrix))
-		return 2;
+		ret = 1;
+	
+	// Right hand (MCP23018 I2C scan)
+	// Even if it fails, we return success so main.c can process the left hand
+	mcp23018_update_matrix(matrix);
 
-	return 0;  // success
+	return ret;
 }
 

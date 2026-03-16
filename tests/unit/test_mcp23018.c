@@ -16,6 +16,7 @@ FAKE_VOID_FUNC(twi_stop);
 FAKE_VALUE_FUNC(uint8_t, twi_send, uint8_t);
 FAKE_VALUE_FUNC(uint8_t, twi_read, uint8_t*, uint8_t);
 FAKE_VOID_FUNC(twi_reset);
+FAKE_VOID_FUNC(twi_bus_reset);
 
 /* Forward declare the function under test */
 uint8_t mcp23018_update_matrix(bool matrix[KB_ROWS][KB_COLUMNS]);

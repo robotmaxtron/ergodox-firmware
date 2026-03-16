@@ -4,17 +4,17 @@ This directory contains build scripts for generating firmware metadata and layou
 
 ## Programs
 
-### gen-ui-info.go
+### gen-ui-info.c
 
 Generates UI info file (in JSON) containing keyboard layout metadata, keyboard function documentation, and key mappings.
 
 **Dependencies:**
-- Go 1.16 or later
-- gcc (for preprocessing C files)
+- gcc (for building and preprocessing C files)
+- standard C libraries (libc)
 
 **Usage:**
 ```bash
-go run gen-ui-info.go \
+./gen-ui-info \
   --current-date "2024-01-01 12:00:00-00:00" \
   --git-commit-date "2024-01-01 12:00:00-00:00" \
   --git-commit-id "abc123..." \
@@ -27,20 +27,20 @@ go run gen-ui-info.go \
 **What it does:**
 1. Parses C source files to extract keyboard function documentation
 2. Parses matrix.h to extract key position mappings
-3. Preprocesses layout.c with gcc and extracts layout matrices
+3. Preprocesses layout.c with `gcc -E` and extracts layout matrices
 4. Outputs structured JSON to stdout
 
-### gen-layout.go
+### gen-layout.c
 
 Generates a depiction of the layout (in HTML + SVG) from the UI info JSON.
 
 **Dependencies:**
-- Go 1.16 or later
+- gcc (for building)
 - Template files: gen_layout/template.svg, gen_layout/template.js
 
 **Usage:**
 ```bash
-go run gen-layout.go --ui-info-file "path/to/firmware--ui-info.json"
+./gen-layout --ui-info-file "path/to/firmware--ui-info.json"
 ```
 
 **What it does:**
@@ -52,12 +52,11 @@ go run gen-layout.go --ui-info-file "path/to/firmware--ui-info.json"
 
 ## Building
 
-To build standalone binaries:
+To build the binaries:
 
 ```bash
-cd build-scripts
-go build -o gen-ui-info gen-ui-info.go
-go build -o gen-layout gen-layout.go
+gcc -o gen-ui-info gen-ui-info.c
+gcc -o gen-layout gen-layout.c
 ```
 
-The makefile uses `go run` to execute the scripts directly without building binaries.
+The root `Makefile` handles building these scripts automatically when running `make dist` or `make scripts`.

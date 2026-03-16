@@ -20,11 +20,12 @@
 
 // ----------------------------------------------------------------------------
 // conditional compile
-#if MAKEFILE_BOARD == itsybitsy_32u4
+#ifdef MAKEFILE_BOARD_itsybitsy_32u4
 // ----------------------------------------------------------------------------
 
 
 #include <util/twi.h>
+#include <util/delay.h>
 #include "./itsybitsy_32u4.h"
 #include "./i2c_controller.h"
 
@@ -35,43 +36,61 @@ void twi_init(void) {
 }
 
 uint8_t twi_start(void) {
-	// The new i2c_start takes an address and performs the full start sequence
-	// including address transmission. However, the existing twi_start is
-	// expected to only send the START condition.
-	
 	// Send START condition
 	TWCR = (1<<TWINT)|(1<<TWEN)|(1<<TWSTA);
 	// wait for transmission to complete with timeout
 	uint16_t timeout = TWI_TIMEOUT;
 	while (!(TWCR & (1<<TWINT)) && --timeout);
 	if (!timeout) return TWI_ERROR_TIMEOUT;
+	
 	// if it didn't work, return the status code (else return 0)
-	if ( (TW_STATUS != TW_START) &&
-	     (TW_STATUS != TW_REP_START) )
-		return TW_STATUS;  // error
+	uint8_t status = TW_STATUS;
+	if ( (status != TW_START) &&
+	     (status != TW_REP_START) )
+		return status;  // error
 	return 0;  // success
 }
 
 void twi_stop(void) {
-	i2c_stop();
+	TWCR = (1<<TWINT)|(1<<TWEN)|(1<<TWSTO);
+	// Wait for stop condition to be executed (TWSTO is cleared automatically)
+	uint16_t timeout = TWI_TIMEOUT;
+	while ((TWCR & (1<<TWSTO)) && --timeout);
 }
 
 uint8_t twi_send(uint8_t data) {
-	return i2c_write(data) ? TW_STATUS : 0;
+	TWDR = data;
+	TWCR = (1<<TWINT)|(1<<TWEN);
+	// wait for transmission to complete with timeout
+	uint16_t timeout = TWI_TIMEOUT;
+	while (!(TWCR & (1<<TWINT)) && --timeout);
+	if (!timeout) return TWI_ERROR_TIMEOUT;
+
+	uint8_t status = TW_STATUS;
+	if ((status != TW_MT_SLA_ACK) && 
+	    (status != TW_MR_SLA_ACK) && 
+	    (status != TW_MT_DATA_ACK))
+		return status;
+	return 0;
 }
 
 uint8_t twi_read(uint8_t * data, uint8_t send_ack) {
 	if (send_ack)
-		*data = i2c_read_ack();
+		TWCR = (1<<TWINT)|(1<<TWEN)|(1<<TWEA);
 	else
-		*data = i2c_read_nack();
-	
-	// Since i2c_read_ack/nack don't return status, and they wait indefinitely,
-	// we assume success or check TW_STATUS if needed.
-	// The original code checked status.
+		TWCR = (1<<TWINT)|(1<<TWEN);
+
+	// wait for transmission to complete with timeout
+	uint16_t timeout = TWI_TIMEOUT;
+	while (!(TWCR & (1<<TWINT)) && --timeout);
+	if (!timeout) return TWI_ERROR_TIMEOUT;
+
+	*data = TWDR;
+
+	uint8_t status = TW_STATUS;
 	uint8_t expected_status = send_ack ? TW_MR_DATA_ACK : TW_MR_DATA_NACK;
-	if (TW_STATUS != expected_status)
-		return TW_STATUS;
+	if (status != expected_status)
+		return status;
 	return 0;
 }
 
@@ -79,6 +98,48 @@ void twi_reset(void) {
 	// Disable TWI
 	TWCR = 0;
 	// Re-initialize TWI
+	twi_init();
+}
+
+void twi_bus_reset(void) {
+	// Disable TWI hardware to use pins as GPIO
+	TWCR = 0;
+
+	// SCL is PD0, SDA is PD1 on ItsyBitsy 32u4
+	// Set SCL as output, SDA as input (with pull-up)
+	DDRD |= (1 << DDD0);    // SCL Output
+	PORTD |= (1 << PORTD0); // SCL High
+	
+	DDRD &= ~(1 << DDD1);   // SDA Input
+	PORTD |= (1 << PORTD1); // SDA Pull-up High
+
+	_delay_us(5);
+
+	// Clock SCL 9 times
+	for (uint8_t i = 0; i < 9; i++) {
+		PORTD &= ~(1 << PORTD0); // SCL Low
+		_delay_us(5);
+		PORTD |= (1 << PORTD0);  // SCL High
+		_delay_us(5);
+		
+		// If SDA is high, the target has released the bus
+		if (PIND & (1 << PIND1)) {
+			break;
+		}
+	}
+
+	// Generate a STOP condition manually
+	PORTD &= ~(1 << PORTD0); // SCL Low
+	_delay_us(5);
+	DDRD |= (1 << DDD1);     // SDA Output
+	PORTD &= ~(1 << PORTD1); // SDA Low
+	_delay_us(5);
+	PORTD |= (1 << PORTD0);  // SCL High
+	_delay_us(5);
+	PORTD |= (1 << PORTD1);  // SDA High
+	_delay_us(5);
+
+	// Restore TWI
 	twi_init();
 }
 

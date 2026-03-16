@@ -76,10 +76,6 @@
 #define  COLUMN_C  D, 3
 #define  COLUMN_D  C, 6
 
-// --- helpers
-#define  SET    |=
-#define  CLEAR  &=~
-
 #define  _itsypin_write(register, operation, pin_letter, pin_number)	\
 	do {								\
 		((register##pin_letter) operation (1<<(pin_number)));	\
@@ -130,7 +126,7 @@
 #define  update_rows_for_column(matrix, column)				\
 	do {								\
 		/* set column low (set as output) */			\
-		itsypin_write(DDR, SET, COLUMN_##column);		\
+		itsypin_write(DDR, |=, COLUMN_##column);		\
 		/* read rows 0..5 and update matrix */			\
 		matrix[0x0][0x##column] = ! itsypin_read(ROW_0);	\
 		matrix[0x1][0x##column] = ! itsypin_read(ROW_1);	\
@@ -139,13 +135,13 @@
 		matrix[0x4][0x##column] = ! itsypin_read(ROW_4);	\
 		matrix[0x5][0x##column] = ! itsypin_read(ROW_5);	\
 		/* set column hi-Z (set as input) */			\
-		itsypin_write(DDR, CLEAR, COLUMN_##column);		\
+		itsypin_write(DDR, &=~, COLUMN_##column);		\
 	} while(0)
 
 #define  update_columns_for_row(matrix, row)				\
 	do {								\
 		/* set row low (set as output) */			\
-		itsypin_write(DDR, SET, ROW_##row);			\
+		itsypin_write(DDR, |=, ROW_##row);			\
 		/* read columns 7..D and update matrix */		\
 		matrix[0x##row][0x7] = ! itsypin_read(COLUMN_7);	\
 		matrix[0x##row][0x8] = ! itsypin_read(COLUMN_8);	\
@@ -155,7 +151,7 @@
 		matrix[0x##row][0xC] = ! itsypin_read(COLUMN_C);	\
 		matrix[0x##row][0xD] = ! itsypin_read(COLUMN_D);	\
 		/* set row hi-Z (set as input) */			\
-		itsypin_write(DDR, CLEAR, ROW_##row);			\
+		itsypin_write(DDR, &=~, ROW_##row);			\
 	} while(0)
 
 // ----------------------------------------------------------------------------
@@ -188,18 +184,18 @@ uint8_t itsybitsy_init(void) {
 	twi_init();  // on pins D(1,0)
 
 	// unused pins
-	itsypin_write_all_unused(DDR, CLEAR); // set as input
-	itsypin_write_all_unused(PORT, SET);  // set internal pull-up enabled
+	itsypin_write_all_unused(DDR, &=~); // set as input
+	itsypin_write_all_unused(PORT, |=);  // set internal pull-up enabled
 
 	// rows and columns
-	itsypin_write_all_row(DDR, CLEAR);     // set as input (hi-Z)
-	itsypin_write_all_column(DDR, CLEAR);  // set as input (hi-Z)
+	itsypin_write_all_row(DDR, &=~);     // set as input (hi-Z)
+	itsypin_write_all_column(DDR, &=~);  // set as input (hi-Z)
 	#if ITSYBITSY__DRIVE_ROWS
-		itsypin_write_all_row(PORT, CLEAR);   // pull-up disabled
-		itsypin_write_all_column(PORT, SET);  // pull-up enabled
+		itsypin_write_all_row(PORT, &=~);   // pull-up disabled
+		itsypin_write_all_column(PORT, |=);  // pull-up enabled
 	#elif ITSYBITSY__DRIVE_COLUMNS
-		itsypin_write_all_row(PORT, SET);       // pull-up enabled
-		itsypin_write_all_column(PORT, CLEAR);  // pull-up disabled
+		itsypin_write_all_row(PORT, |=);       // pull-up enabled
+		itsypin_write_all_column(PORT, &=~);  // pull-up disabled
 	#endif
 
 	return 0;  // success

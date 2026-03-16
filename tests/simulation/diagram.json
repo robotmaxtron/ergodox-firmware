@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "author": "Max",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-pi-pico", "id": "pico", "top": 0, "left": 0, "attrs": { "env": "arduino-avr" } },
+    { "type": "wokwi-arduino-pro-micro", "id": "mcu", "top": 100, "left": 100, "attrs": { "env": "avr8js" } },
+    { "type": "wokwi-mcp23018", "id": "mcp", "top": 100, "left": 300, "attrs": { "address": "0x20" } }
+  ],
+  "connections": [
+    [ "mcu:2", "mcp:SDA", "green", [ "v0" ] ],
+    [ "mcu:3", "mcp:SCL", "green", [ "v0" ] ],
+    [ "mcu:GND", "mcp:VSS", "black", [ "v0" ] ],
+    [ "mcu:VCC", "mcp:VDD", "red", [ "v0" ] ]
+  ],
+  "dependencies": {}
+}

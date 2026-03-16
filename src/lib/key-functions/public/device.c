@@ -25,7 +25,7 @@ void kbfun_jump_to_bootloader(void);
 
 
 // ----------------------------------------------------------------------------
-#if MAKEFILE_BOARD == itsybitsy_32u4
+#if defined(MAKEFILE_BOARD_itsybitsy_32u4)
 // ----------------------------------------------------------------------------
 
 // from PJRC (modified for modern AVR toolchain)
@@ -50,7 +50,8 @@ void kbfun_jump_to_bootloader(void) {
 
 		// Jump to bootloader - using calculated address for ATmega32U4
 		// Bootloader is at FLASHEND - 0x1FF (512 words = 0x200 bytes, minus 2)
-		asm volatile("jmp 0x7E00");  // 0x8000 (FLASHEND+1) - 0x200 = 0x7E00
+		// 0x8000 (FLASHEND+1) - 0x200 = 0x7E00 (byte address) = 0x3F00 (word address)
+		((void (*)(void))0x3F00)();
 	}
 }
 

@@ -34,6 +34,8 @@ FAKE_VOID_FUNC(kb_led_state_ready);
 FAKE_VALUE_FUNC(int8_t, usb_keyboard_send);
 FAKE_VALUE_FUNC(int8_t, usb_keyboard_send_nkro);
 FAKE_VALUE_FUNC(int8_t, usb_extra_consumer_send);
+FAKE_VALUE_FUNC(int8_t, usb_mouse_send);
+FAKE_VOID_FUNC(_leader_key_process);
 FAKE_VOID_FUNC(kb_led_num_on);
 FAKE_VOID_FUNC(kb_led_num_off);
 FAKE_VOID_FUNC(kb_led_caps_on);

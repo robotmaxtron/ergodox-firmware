@@ -32,8 +32,12 @@ Several components contribute to the total scan time:
 
 2.  **Key Processing Loop:**
     *   The firmware iterates through all 84 keys (6 rows x 14 columns) to check for state changes.
-    *   For each key that changed state, it executes the corresponding key function (press or release).
-    *   This processing time varies depending on whether any keys were pressed or released during the scan.
+    *   **Unified Layout Optimization:** The firmware uses a 16-bit unified layout structure. Previously, the firmware 
+    required up to three separate matrix lookups (keycode, press function, and release function) per key per scan. 
+    The unified system reduces this to a **single lookup** (`kb_layout_get`), representing a **66% reduction** in layout 
+    lookup complexity.
+    *   This consolidation significantly reduces Flash memory access (via `pgm_read_word`) and simplifies the 
+    `main_exec_key` logic, contributing to a more stable and faster scan rate.
 
 3.  **USB Reporting:**
     *   After processing the matrix, the firmware calls `usb_keyboard_send()` and `usb_extra_consumer_send()` to 

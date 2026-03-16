@@ -26,7 +26,9 @@
 // Version 1.2: Add support for ItsyBitsy 32u4 5V
 
 #define USB_SERIAL_PRIVATE_INCLUDE
+#include <util/atomic.h>
 #include "usb_keyboard.h"
+#include "../../usb/mouse.h"
 
 /**************************************************************************
  *
@@ -59,6 +61,7 @@
 #define REPORT_ID_NKRO      2
 #define REPORT_ID_SYSTEM    3
 #define REPORT_ID_CONSUMER  4
+#define REPORT_ID_MOUSE     5
 
 /**************************************************************************
  *
@@ -80,10 +83,16 @@
 #define EXTRA_SIZE		8	// HID consumer/system report size
 #define EXTRA_BUFFER		EP_DOUBLE_BUFFER
 
+#define MOUSE_INTERFACE		2
+#define MOUSE_ENDPOINT		3
+#define MOUSE_SIZE		4	// HID mouse report size
+#define MOUSE_BUFFER		EP_DOUBLE_BUFFER
+
 
 static const uint8_t PROGMEM endpoint_config_table[] = {
 	1, EP_TYPE_INTERRUPT_IN,  EP_SIZE(64) | KEYBOARD_BUFFER,
 	1, EP_TYPE_INTERRUPT_IN,  EP_SIZE(EXTRA_SIZE)    | EXTRA_BUFFER,    // 4
+	1, EP_TYPE_INTERRUPT_IN,  EP_SIZE(MOUSE_SIZE)    | MOUSE_BUFFER,    // 5
 	0
 };
 
@@ -199,13 +208,47 @@ static const uint8_t PROGMEM extra_hid_report_desc[] = {
     0xc0,                          // END_COLLECTION
 };
 
+static const uint8_t PROGMEM mouse_hid_report_desc[] = {
+    0x05, 0x01,                    // Usage Page (Generic Desktop)
+    0x09, 0x02,                    // Usage (Mouse)
+    0xa1, 0x01,                    // Collection (Application)
+    0x09, 0x01,                    //   Usage (Pointer)
+    0xa1, 0x00,                    //   Collection (Physical)
+    0x85, REPORT_ID_MOUSE,         //     Report ID (5)
+    0x05, 0x09,                    //     Usage Page (Buttons)
+    0x19, 0x01,                    //     Usage Minimum (01)
+    0x29, 0x05,                    //     Usage Maximum (05)
+    0x15, 0x00,                    //     Logical Minimum (0)
+    0x25, 0x01,                    //     Logical Maximum (1)
+    0x95, 0x05,                    //     Report Count (5)
+    0x75, 0x01,                    //     Report Size (1)
+    0x81, 0x02,                    //     Input (Data, Variable, Absolute)
+    0x95, 0x01,                    //     Report Count (1)
+    0x75, 0x03,                    //     Report Size (3)
+    0x81, 0x03,                    //     Input (Constant)
+    0x05, 0x01,                    //     Usage Page (Generic Desktop)
+    0x09, 0x30,                    //     Usage (X)
+    0x09, 0x31,                    //     Usage (Y)
+    0x09, 0x38,                    //     Usage (Wheel)
+    0x15, 0x81,                    //     Logical Minimum (-127)
+    0x25, 0x7f,                    //     Logical Maximum (127)
+    0x75, 0x08,                    //     Report Size (8)
+    0x95, 0x03,                    //     Report Count (3)
+    0x81, 0x06,                    //     Input (Data, Variable, Relative)
+    0xc0,                          //   End Collection
+    0xc0                           // End Collection
+};
+
 #define KEYBOARD_HID_DESC_NUM                0
 #define KEYBOARD_HID_DESC_OFFSET             (9+(9+9+7)*KEYBOARD_HID_DESC_NUM+9)
 
 #   define EXTRA_HID_DESC_NUM           (KEYBOARD_HID_DESC_NUM + 1)
 #   define EXTRA_HID_DESC_OFFSET        (9+(9+9+7)*EXTRA_HID_DESC_NUM+9)
 
-#define NUM_INTERFACES                  (EXTRA_HID_DESC_NUM + 1)
+#define MOUSE_HID_DESC_NUM              (EXTRA_HID_DESC_NUM + 1)
+#define MOUSE_HID_DESC_OFFSET           (9+(9+9+7)*MOUSE_HID_DESC_NUM+9)
+
+#define NUM_INTERFACES                  (MOUSE_HID_DESC_NUM + 1)
 #define CONFIG1_DESC_SIZE               (9+(9+9+7)*NUM_INTERFACES)
 //#define KEYBOARD_HID_DESC_OFFSET (9+9)
 static const uint8_t PROGMEM config1_descriptor[CONFIG1_DESC_SIZE] = {
@@ -273,6 +316,33 @@ static const uint8_t PROGMEM config1_descriptor[CONFIG1_DESC_SIZE] = {
 	0x03,					// bmAttributes (0x03=intr)
 	EXTRA_SIZE, 0,				// wMaxPacketSize
 	1,					// bInterval (1ms for faster response)
+
+	// interface descriptor, USB spec 9.6.5, page 267-269, Table 9-12
+	9,					// bLength
+	4,					// bDescriptorType
+	MOUSE_INTERFACE,			// bInterfaceNumber
+	0,					// bAlternateSetting
+	1,					// bNumEndpoints
+	0x03,					// bInterfaceClass (0x03 = HID)
+	0x01,					// bInterfaceSubClass (Boot)
+	0x02,					// bInterfaceProtocol (Mouse)
+	0,					// iInterface
+	// HID descriptor, HID 1.11 spec, section 6.2.1
+	9,					// bLength
+	0x21,					// bDescriptorType
+	0x11, 0x01,				// bcdHID
+	0,					// bCountryCode
+	1,					// bNumDescriptors
+	0x22,					// bDescriptorType
+	sizeof(mouse_hid_report_desc),		// wDescriptorLength
+	0,
+	// endpoint descriptor, USB spec 9.6.6, page 269-271, Table 9-13
+	7,					// bLength
+	5,					// bDescriptorType
+	MOUSE_ENDPOINT | 0x80,			// bEndpointAddress
+	0x03,					// bmAttributes (0x03=intr)
+	MOUSE_SIZE, 0,				// wMaxPacketSize
+	1,					// bInterval (1ms for faster response)
 };
 
 // If you're desperate for a little extra code memory, these strings
@@ -317,6 +387,9 @@ static struct descriptor_list_struct {
 	    // Extra HID Descriptor
 	{0x2100, EXTRA_INTERFACE, config1_descriptor+EXTRA_HID_DESC_OFFSET, 9},
 	{0x2200, EXTRA_INTERFACE, extra_hid_report_desc, sizeof(extra_hid_report_desc)},
+	    // Mouse HID Descriptor
+	{0x2100, MOUSE_INTERFACE, config1_descriptor+MOUSE_HID_DESC_OFFSET, 9},
+	{0x2200, MOUSE_INTERFACE, mouse_hid_report_desc, sizeof(mouse_hid_report_desc)},
         // STRING descriptors
 	{0x0300, 0x0000, (const uint8_t *)&string0, 4},
 	{0x0301, 0x0409, (const uint8_t *)&string1, sizeof(STR_MANUFACTURER)},
@@ -369,6 +442,9 @@ uint16_t last_consumer_key;
 uint16_t system_key;
 uint16_t last_system_key;
 
+// global mouse state
+usb_mouse_report_t mouse_report;
+
 
 /**************************************************************************
  *
@@ -417,74 +493,66 @@ int8_t usb_keyboard_press(uint8_t key, uint8_t modifier)
 // send the contents of keyboard_keys and keyboard_modifier_keys
 int8_t usb_keyboard_send(void)
 {
-	uint8_t i, intr_state, timeout, frame;
+	uint8_t i, timeout, frame;
 
 	if (!usb_configuration) return -1;
-	intr_state = SREG;
-	cli();
-	UENUM = KEYBOARD_ENDPOINT;
 	// Timeout after 50 USB frames (~50ms at 1ms/frame for Full-Speed USB)
 	timeout = UDFNUML + 50;
+
 	while (1) {
-		// are we ready to transmit?
-		if (UEINTX & (1<<RWAL)) break;
-		SREG = intr_state;
+		ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+			UENUM = KEYBOARD_ENDPOINT;
+			// are we ready to transmit?
+			if (UEINTX & (1 << RWAL)) {
+				UEDATX = REPORT_ID_KEYBOARD;
+				UEDATX = keyboard_modifier_keys;
+				UEDATX = 0;
+				for (i = 0; i < 6; i++) {
+					UEDATX = keyboard_keys[i];
+				}
+				UEINTX = 0x3A;
+				keyboard_idle_count = 0;
+				return 0;
+			}
+		}
 		// has the USB gone offline?
 		if (!usb_configuration) return -1;
 		// have we waited too long?
 		// Handle 8-bit frame counter wraparound by checking if elapsed time >= 50
 		frame = UDFNUML;
 		if ((uint8_t)(frame - timeout) >= 206) return -1;  // 256 - 50 = 206
-		// get ready to try checking again
-		intr_state = SREG;
-		cli();
-		UENUM = KEYBOARD_ENDPOINT;
 	}
-	UEDATX = REPORT_ID_KEYBOARD;
-	UEDATX = keyboard_modifier_keys;
-	UEDATX = 0;
-	for (i=0; i<6; i++) {
-		UEDATX = keyboard_keys[i];
-	}
-	UEINTX = 0x3A;
-	keyboard_idle_count = 0;
-	SREG = intr_state;
-	return 0;
 }
 
 // send the contents of keyboard_nkro_keys
 int8_t usb_keyboard_send_nkro(void)
 {
-	uint8_t i, intr_state, timeout, frame;
+	uint8_t i, timeout, frame;
 
 	if (!usb_configuration) return -1;
-	intr_state = SREG;
-	cli();
-	UENUM = KEYBOARD_ENDPOINT;
 	// Timeout after 50 USB frames (~50ms at 1ms/frame for Full-Speed USB)
 	timeout = UDFNUML + 50;
+
 	while (1) {
-		// are we ready to transmit?
-		if (UEINTX & (1<<RWAL)) break;
-		SREG = intr_state;
+		ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+			UENUM = KEYBOARD_ENDPOINT;
+			// are we ready to transmit?
+			if (UEINTX & (1 << RWAL)) {
+				UEDATX = REPORT_ID_NKRO;
+				for (i = 0; i < 32; i++) {
+					UEDATX = keyboard_nkro_keys[i];
+				}
+				UEINTX = 0x3A;
+				return 0;
+			}
+		}
 		// has the USB gone offline?
 		if (!usb_configuration) return -1;
 		// have we waited too long?
 		// Handle 8-bit frame counter wraparound by checking if elapsed time >= 50
 		frame = UDFNUML;
 		if ((uint8_t)(frame - timeout) >= 206) return -1;  // 256 - 50 = 206
-		// get ready to try checking again
-		intr_state = SREG;
-		cli();
-		UENUM = KEYBOARD_ENDPOINT;
 	}
-	UEDATX = REPORT_ID_NKRO;
-	for (i=0; i<32; i++) {
-		UEDATX = keyboard_nkro_keys[i];
-	}
-	UEINTX = 0x3A;
-	SREG = intr_state;
-	return 0;
 }
 
 /**************************************************************************
@@ -745,37 +813,31 @@ ISR(USB_COM_vect)
 
 int8_t usb_extra_send(uint8_t report_id, uint16_t data)
 {
-	uint8_t intr_state, timeout, frame;
+	uint8_t timeout, frame;
 
 	if (!usb_configured()) return -1;
-	intr_state = SREG;
-	cli();
-	UENUM = EXTRA_ENDPOINT;
 	// Timeout after 50 USB frames (~50ms at 1ms/frame for Full-Speed USB)
 	timeout = UDFNUML + 50;
+
 	while (1) {
-		// are we ready to transmit?
-		if (UEINTX & (1<<RWAL)) break;
-		SREG = intr_state;
+		ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+			UENUM = EXTRA_ENDPOINT;
+			// are we ready to transmit?
+			if (UEINTX & (1 << RWAL)) {
+				UEDATX = report_id;
+				UEDATX = data & 0xFF;
+				UEDATX = (data >> 8) & 0xFF;
+				UEINTX = 0x3A;
+				return 0;
+			}
+		}
 		// has the USB gone offline?
 		if (!usb_configured()) return -1;
 		// have we waited too long?
 		// Handle 8-bit frame counter wraparound by checking if elapsed time >= 50
 		frame = UDFNUML;
 		if ((uint8_t)(frame - timeout) >= 206) return -1;  // 256 - 50 = 206
-		// get ready to try checking again
-		intr_state = SREG;
-		cli();
-		UENUM = EXTRA_ENDPOINT;
 	}
-
-	UEDATX = report_id;
-        UEDATX = data&0xFF;
-        UEDATX = (data>>8)&0xFF;
-
-	UEINTX = 0x3A;
-	SREG = intr_state;
-	return 0;
 }
 
 int8_t usb_extra_consumer_send(void)
@@ -802,5 +864,42 @@ int8_t usb_extra_system_send(void)
 		}
 	}
 	return result;
+}
+
+int8_t usb_mouse_send(void)
+{
+	uint8_t timeout, frame;
+
+	if (!usb_configured()) return -1;
+	// Timeout after 50 USB frames (~50ms at 1ms/frame for Full-Speed USB)
+	timeout = UDFNUML + 50;
+
+	while (1) {
+		ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+			UENUM = MOUSE_ENDPOINT;
+			// are we ready to transmit?
+			if (UEINTX & (1 << RWAL)) {
+				UEDATX = REPORT_ID_MOUSE;
+				UEDATX = mouse_report.buttons;
+				UEDATX = mouse_report.x;
+				UEDATX = mouse_report.y;
+				UEDATX = mouse_report.wheel;
+				UEINTX = 0x3A;
+				
+				// Reset movement after sending
+				mouse_report.x = 0;
+				mouse_report.y = 0;
+				mouse_report.wheel = 0;
+				
+				return 0;
+			}
+		}
+		// has the USB gone offline?
+		if (!usb_configured()) return -1;
+		// have we waited too long?
+		// Handle 8-bit frame counter wraparound by checking if elapsed time >= 50
+		frame = UDFNUML;
+		if ((uint8_t)(frame - timeout) >= 206) return -1;  // 256 - 50 = 206
+	}
 }
 

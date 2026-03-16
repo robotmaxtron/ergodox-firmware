@@ -53,13 +53,21 @@ SCRIPTS := build-scripts
 # -----------------------------------------------------------------------------
 # -----------------------------------------------------------------------------
 
-.PHONY: all clean checkin build-dir firmware dist zip zip-all
+.PHONY: all clean checkin build-dir firmware dist zip zip-all scripts
 
 all: dist
 
+scripts:
+	cd $(SCRIPTS) && gcc -o gen-ui-info gen-ui-info.c && gcc -o gen-layout gen-layout.c
+
+benchmark:
+	$(MAKE) -C src simulation
+	export NODE_PATH=$$(PWD)/tests/simulation/node_modules && node tests/functional/benchmark_performance.js
+
 clean:
-	git clean -dX  # remove ignored files and directories
+	git clean -dX -f # remove ignored files and directories
 	-rm -r '$(BUILD)'
+	-rm $(SCRIPTS)/gen-ui-info $(SCRIPTS)/gen-layout
 
 checkin:
 	-git commit -a
@@ -75,8 +83,8 @@ $(ROOT)/firmware.%: firmware
 	cp 'src/firmware.$*' '$@'
 
 
-$(ROOT)/firmware--ui-info.json: $(SCRIPTS)/gen-ui-info.go checkin
-	( cd $(SCRIPTS) && go run gen-ui-info.go \
+$(ROOT)/firmware--ui-info.json: scripts $(ROOT)/firmware.map checkin
+	( cd $(SCRIPTS) && ./gen-ui-info \
 		--current-date '$(shell $(DATE_PROG) --rfc-3339 s)' \
 		--git-commit-date '$(GIT_COMMIT_DATE)' \
 		--git-commit-id '$(GIT_COMMIT_ID)' \
@@ -88,11 +96,11 @@ $(ROOT)/firmware--ui-info.json: $(SCRIPTS)/gen-ui-info.go checkin
 	) > '$@'
 
 $(ROOT)/firmware--layout.html: \
-	$(SCRIPTS)/gen-layout.go \
+	scripts \
 	$(ROOT)/firmware--ui-info.json
 	\
-	( go run $(SCRIPTS)/gen-layout.go \
-		--ui-info-file '$(ROOT)/firmware--ui-info.json' \
+	( cd $(SCRIPTS) && ./gen-layout \
+		--ui-info-file '../$(BUILD)/$(TARGET)/firmware--ui-info.json' \
 	) > '$@'
 
 

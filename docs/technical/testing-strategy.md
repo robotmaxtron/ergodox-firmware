@@ -33,8 +33,19 @@ ergodox-firmware/
 3. **Execution:** The function under test (e.g., `main_task()`) is called.
 4. **Verification:** Unity assertions verify that the correct mocks were called with the expected arguments (e.g., "Was the USB report sent when a key was pressed?").
 
-#### 5. CI and Local Execution
-Tests can be run locally using the provided Makefile. This allows for fast feedback during development without relying on external CI services.
+#### 5. Simulation-Based Testing (Functional)
+While unit tests verify individual functions, simulation tests the entire firmware's lifecycle (initialization, 
+scanning, and execution) using the `avr8js` engine.
+
+- **Objective**: Verify hardware-level interactions like I2C (MCP23018) and real-time timing (debouncing).
+- **Target**: The `simulation` target in the `src/Makefile`.
+- **Environment**: Node.js and `avr8js` in the `tests/simulation/` directory.
+
+See [Simulation vs. Hardware](simulation-vs-hardware.md) for more details.
+
+#### 6. CI and Local Execution
+Tests can be run locally using the provided Makefile. This allows for fast feedback during development without relying 
+on external CI services.
 
 To run all tests:
 ```bash

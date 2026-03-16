@@ -1,0 +1,24 @@
+{
+  "name": "simulation",
+  "version": "1.0.0",
+  "description": "This directory contains tools and configurations for simulating the ErgoDox firmware using `avr8js`",
+  "main": "test_eeprom.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node test_runner.js && node test_gpio_interrupts.js && node test_layer_switching.js && node test_mouse_keys.js",
+    "test:eeprom": "node test_eeprom.js",
+    "test:gpio": "node test_gpio_interrupts.js",
+    "test:layers": "node test_layer_switching.js",
+    "test:mouse": "node test_mouse_keys.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "avr8js": "^0.21.0",
+    "intel-hex": "^0.2.0"
+  }
+}

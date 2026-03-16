@@ -21,5 +21,14 @@
     *   Make sure that in layer-0 **nothing is transparent** (see [Architecture](../technical/architecture.md)). Behavior is undefined if this occurs (it'll probably cause an infinite loop - and you'll have to reset your keyboard (unplug it and plug it in again)).
     *   Be careful how you assign things. Pay **close attention** to the possible combinations of keypresses that could occur. It's perfectly possible, for example, to make a layout that can shift to layer 2 (or some layer that doesn't even exist) and can't shift back, or that fails to tell the host when keys are released.
 
+### Macro Feature
+
+The firmware supports macros that can execute a sequence of keycodes. 
+1. Define your macro sequence in `_kb_macro_table` within `src/lib/key-functions/public/special.c`.
+2. Use `KB_MACRO(n)` in your layout's `_kb_layout` matrix, where `n` is the index into the macro table.
+3. Assign `&kbfun_macro` to the corresponding position in the `_kb_layout_press` matrix.
+
+Note: Macros currently only trigger on key press.
+
 -------------------------------------------------------------------------------
 
