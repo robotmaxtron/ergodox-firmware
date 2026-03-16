@@ -7,7 +7,9 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#ifndef UNIT_TESTING
 #include <util/delay.h>
+#endif
 #include "./lib/pjrc/usb_keyboard/usb_keyboard.h"
 #include "./keyboard/controller.h"
 #include "./keyboard/layout.h"
@@ -32,6 +34,10 @@
 
 // ----------------------------------------------------------------------------
 
+#define sym_eager_pk 1
+#define asym_eager_defer_pk 2
+#define sym_defer_g 3
+
 static bool _main_kb_is_pressed[KB_ROWS][KB_COLUMNS];
 bool (*main_kb_is_pressed)[KB_ROWS][KB_COLUMNS] = &_main_kb_is_pressed;
 
@@ -40,7 +46,11 @@ bool (*main_kb_was_pressed)[KB_ROWS][KB_COLUMNS] = &_main_kb_was_pressed;
 
 static bool main_kb_was_transparent[KB_ROWS][KB_COLUMNS];
 
-uint32_t main_key_debounce_timers[KB_ROWS][KB_COLUMNS];
+#if !defined(MAKEFILE_DEBOUNCE_STRATEGY) || MAKEFILE_DEBOUNCE_STRATEGY != sym_defer_g
+uint16_t main_key_debounce_timers[KB_ROWS][KB_COLUMNS];
+#else
+uint16_t main_key_debounce_timer;
+#endif
 
 uint8_t main_layers_pressed[KB_ROWS][KB_COLUMNS];
 
@@ -55,7 +65,7 @@ bool    main_arg_is_pressed;
 bool    main_arg_was_pressed;
 bool    main_arg_any_non_trans_key_pressed;
 bool    main_arg_trans_key_pressed;
-uint32_t main_ticks = 0;
+uint16_t main_ticks = 0;
 
 bool    leader_key_active = false;
 
@@ -105,8 +115,36 @@ void main_task(void) {
 			was_pressed = (*main_kb_is_pressed)[row][col];
 
 			if (raw_pressed != was_pressed) {
-				if ((uint32_t)(main_ticks - main_key_debounce_timers[row][col]) >= MAKEFILE_DEBOUNCE_TIME) {
+				bool should_update = false;
+#if defined(MAKEFILE_DEBOUNCE_STRATEGY) && MAKEFILE_DEBOUNCE_STRATEGY == asym_eager_defer_pk
+				// Asymmetric Eager Press, Deferred Release
+				if (raw_pressed) {
+					// Press: Eager
+					should_update = true;
+				} else {
+					// Release: Deferred
+					if ((uint16_t)(main_ticks - main_key_debounce_timers[row][col]) >= MAKEFILE_DEBOUNCE_TIME) {
+						should_update = true;
+					}
+				}
+#elif defined(MAKEFILE_DEBOUNCE_STRATEGY) && MAKEFILE_DEBOUNCE_STRATEGY == sym_defer_g
+				// Symmetric Global Deferred Debouncing
+				if ((uint16_t)(main_ticks - main_key_debounce_timer) >= MAKEFILE_DEBOUNCE_TIME) {
+					should_update = true;
+				}
+#else
+				// Symmetric Eager Debouncing (default)
+				if ((uint16_t)(main_ticks - main_key_debounce_timers[row][col]) >= MAKEFILE_DEBOUNCE_TIME) {
+					should_update = true;
+				}
+#endif
+
+				if (should_update) {
+#if defined(MAKEFILE_DEBOUNCE_STRATEGY) && MAKEFILE_DEBOUNCE_STRATEGY == sym_defer_g
+					main_key_debounce_timer = main_ticks;
+#else
 					main_key_debounce_timers[row][col] = main_ticks;
+#endif
 					(*main_kb_is_pressed)[row][col] = raw_pressed;
 					is_pressed = raw_pressed;
 
@@ -125,7 +163,31 @@ void main_task(void) {
 					main_arg_layer_offset = 0;
 					main_exec_key();
 					main_kb_was_transparent[row][col] = main_arg_trans_key_pressed;
+				} else {
+#if defined(MAKEFILE_DEBOUNCE_STRATEGY) && MAKEFILE_DEBOUNCE_STRATEGY == asym_eager_defer_pk
+					// If we are waiting for a deferred release but the key is 
+					// pressed again before the timer expires, we should 
+					// NOT reset the timer. This ensures the key is 
+					// treated as stable in its PRESSED state.
+					// Actually, the timer is only checked for release.
+					// If raw_pressed is true (pressing) but was_pressed is true 
+					// (already reported as pressed), we don't enter this block.
+					// If raw_pressed is false (releasing) but we haven't reached 
+					// the debounce time, we enter here.
+#endif
 				}
+			} else {
+#if defined(MAKEFILE_DEBOUNCE_STRATEGY) && MAKEFILE_DEBOUNCE_STRATEGY == asym_eager_defer_pk
+				// If state hasn't changed (raw == reported), we update the timer 
+				// to the current time. This way, the debounce timer always 
+				// represents the LAST time the raw state was equal to the 
+				// reported state. When they differ, the timer STOPS updating, 
+				// and we wait for DEBOUNCE_TIME to pass.
+				main_key_debounce_timers[row][col] = main_ticks;
+#elif defined(MAKEFILE_DEBOUNCE_STRATEGY) && MAKEFILE_DEBOUNCE_STRATEGY == sym_defer_g
+				// Symmetric Global Deferred Debouncing: Update timer on match
+				main_key_debounce_timer = main_ticks;
+#endif
 			}
 		}
 	}
@@ -260,54 +322,66 @@ void main_exec_key(void) {
 			if (main_arg_is_pressed) main_arg_any_non_trans_key_pressed = true;
 			break;
 
-		case TYPE_TRANS:
-			main_arg_trans_key_pressed = true;
-			main_arg_layer_offset++;
-			main_arg_layer = main_layers_peek(main_arg_layer_offset);
-			main_layers_pressed[main_arg_row][main_arg_col] = main_arg_layer;
-			main_exec_key();
-			break;
-
-		case TYPE_LAYER_PUSH:
-			if (main_arg_is_pressed) {
-				main_arg_any_non_trans_key_pressed = true;
-				main_layers_push(param, eStickyNone);
+		case TYPE_SYSTEM:
+			if (param == 0x00) { // TRANS
+				main_arg_trans_key_pressed = true;
+				main_arg_layer_offset++;
+				main_arg_layer = main_layers_peek(main_arg_layer_offset);
+				main_layers_pressed[main_arg_row][main_arg_col] = main_arg_layer;
+				main_exec_key();
+			} else if (param == 0x01) { // BOOT
+				if (main_arg_is_pressed) kbfun_jump_to_bootloader();
 			}
 			break;
 
-		case TYPE_LAYER_POP:
+		case TYPE_LAYER:
 			if (main_arg_is_pressed) {
 				main_arg_any_non_trans_key_pressed = true;
-				main_layers_pop_top();
+				uint8_t action = (key >> 8) & 0xF;
+				uint8_t target_layer = param;
+				switch (action) {
+					case 0: // TO
+						main_layers_pop_all();
+						main_layers_push(target_layer, eStickyNone);
+						break;
+					case 1: // MO
+						main_layers_push(target_layer, eStickyNone);
+						break;
+					case 2: // OSL
+						main_layers_push(target_layer, eStickyOnceUp);
+						break;
+					case 3: // TT
+						// Simplified TT for now
+						main_layers_push(target_layer, eStickyNone);
+						break;
+				}
 			}
 			break;
 
-		case TYPE_TOGGLE:
-			if (main_arg_is_pressed) {
-				main_arg_any_non_trans_key_pressed = true;
-				if (_kbfun_is_pressed(param))
-					_kbfun_press_release(false, param);
-				else
-					_kbfun_press_release(true, param);
+		case TYPE_LT:
+			// Handle LT
+			break;
+
+		case TYPE_MT:
+			// Handle MT
+			break;
+
+		case TYPE_SPECIAL:
+			if (((key >> 8) & 0xF) == 0) { // AutoShift
+				kbfun_autoshift();
+			} else if (((key >> 8) & 0xF) == 1) { // Leader
+				// Already handled at start of function
 			}
 			break;
 
-		case TYPE_AUTOSHIFT:
-			kbfun_autoshift(); // It reads from kb_layout_get itself
-			break;
-
-		case TYPE_SHIFT:
+		case TYPE_MOD_KEY:
 			if (main_arg_is_pressed) {
-				_kbfun_press_release(true, _shiftL);
+				if ((key >> 8) & 0x1) _kbfun_press_release(true, _shiftL);
 				_kbfun_press_release(true, param);
 			} else {
 				_kbfun_press_release(false, param);
-				_kbfun_press_release(false, _shiftL);
+				if ((key >> 8) & 0x1) _kbfun_press_release(false, _shiftL);
 			}
-			break;
-
-		case TYPE_BOOTLOADER:
-			if (main_arg_is_pressed) kbfun_jump_to_bootloader();
 			break;
 
 		default:
@@ -424,6 +498,12 @@ void main_layers_pop_top(void) {
 		layers[layers_head].id = 0;
 		layers[layers_head].sticky = 0;
 		layers_head--;
+	}
+}
+
+void main_layers_pop_all(void) {
+	while (layers_head > 0) {
+		main_layers_pop_top();
 	}
 }
 

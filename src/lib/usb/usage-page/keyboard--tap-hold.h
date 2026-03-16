@@ -20,20 +20,23 @@
 	//   Y is an index into a modifier table (see special.c)
 	#define MT(mod_idx, kc) (0x2000 | (((mod_idx) & 0xF) << 8) | ((kc) & 0xFF))
 
-	// Layer-To (TO): 0x30YX
-	//   Deactivates all other layers and activates Layer Y
-	#define TO(layer) (0x3000 | (((layer) & 0xF) << 4))
+	// Layer-To (TO): 0x30XX
+	//   Deactivates all other layers and activates Layer XX
+	#define TO(layer) (0x3000 | ((layer) & 0xFF))
 
-	// Layer-Momentary (MO): 0x40YX
-	//   Activates Layer Y when held, deactivates on release
-	#define MO(layer) (0x4000 | (((layer) & 0xF) << 4))
+	// Layer-Momentary (MO): 0x31XX
+	//   Activates Layer XX when held, deactivates on release
+	#define MO(layer) (0x3100 | ((layer) & 0xFF))
 
-	// One-Shot Layer (OSL): 0x50YX
-	//   Activates Layer Y until the next keypress or timeout
-	#define OSL(layer) (0x5000 | (((layer) & 0xF) << 4))
+	// One-Shot Layer (OSL): 0x32XX
+	//   Activates Layer XX until the next keypress or timeout
+	#define OSL(layer) (0x3200 | ((layer) & 0xFF))
 
-	// Leader Key (LEADER): 0x6000
-	//   Triggers the leader key sequence processing
-	#define LEADER (0x6000)
+	// Tap-Toggle (TT): 0x33XX
+	//   Momentary when held, toggle when tapped twice
+	#define TT(layer) (0x3300 | ((layer) & 0xFF))
+
+	// Leader Key (LEADER): 0x4100
+	#define LEADER (0x4100)
 
 #endif

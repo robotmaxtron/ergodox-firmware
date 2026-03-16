@@ -10,20 +10,21 @@ The benchmark tracks:
 - **Main Ticks**: The number of full iterations of the `main_task()` loop.
 - **CPU Cycles per Tick**: The average number of clock cycles required for one iteration of the main loop.
 
-## Results (2026-03-15)
+## Results (2026-03-16)
 
-The following results were obtained after 50,000,000 CPU cycles:
+The following results were obtained after 20,000,000 CPU cycles using the default `asym_eager_defer_pk` strategy:
 
-| Metric | Value |
-|--------|-------|
-| Total Main Ticks | 186 (per 20M cycles) |
-| Average CPU Cycles per Main Tick | ~107,527 |
-| Estimated Main Loop Frequency | ~148 Hz |
+| Metric                           | Value                |
+|----------------------------------|----------------------|
+| Total Main Ticks (Full Scans)    | 183                  |
+| Average CPU Cycles per Scan      | 109,289.62           |
+| Estimated Scan Rate              | 146.40 Hz            |
 
 ### Observations
-- The main loop frequency is currently limited by the I2C (TWI) communication required for the MCP23018 I/O expander in the simulation.
-- Matrix errors are zero, indicating stable scanning logic.
-- The 16-bit unified layout system provides a consistent processing latency per key.
+- **Asymmetric Eager Defer Performance**: The new default strategy (`asym_eager_defer_pk`) maintains a scan rate of ~146 Hz, which is consistent with previous per-key strategies.
+- **Processing Overhead**: The transition to a 16-bit unified layout system and the `main_exec_key` refactor did not introduce significant performance regressions.
+- **Stability**: Zero matrix errors were observed during the 20M cycle run.
+- **I2C Impact**: The scan rate remains primarily bound by the simulated I2C communication with the MCP23018 I/O expander.
 
 ## How to Run Benchmarks
 

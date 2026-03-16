@@ -13,6 +13,18 @@
 
 // ----------------------------------------------------------------------------
 
+// fixed-point acceleration
+static uint16_t mouse_accel_accum_x = 0;
+static uint16_t mouse_accel_accum_y = 0;
+static uint16_t mouse_accel_count = 0;
+
+#define MOUSE_ACCEL_BASE_SPEED 2
+#define MOUSE_ACCEL_MAX_SPEED 12
+#define MOUSE_ACCEL_THRESHOLD 20  // ticks before acceleration kicks in
+#define MOUSE_ACCEL_STEP 4        // how fast speed increases (fixed-point Q8.8)
+
+// ----------------------------------------------------------------------------
+
 // convenience macros
 #define  LAYER         main_arg_layer
 #define  ROW           main_arg_row
@@ -39,16 +51,54 @@
 void kbfun_mouse_move(void) {
     if (IS_PRESSED) {
         uint8_t direction = kb_layout_get(LAYER, ROW, COL);
-        int8_t speed = 5; // Default speed, could be configurable
+        
+        // Calculate accelerated speed
+        uint16_t speed_q8 = (MOUSE_ACCEL_BASE_SPEED << 8);
+        if (mouse_accel_count > MOUSE_ACCEL_THRESHOLD) {
+            uint16_t extra = (mouse_accel_count - MOUSE_ACCEL_THRESHOLD) * MOUSE_ACCEL_STEP;
+            speed_q8 += extra;
+            if (speed_q8 > (MOUSE_ACCEL_MAX_SPEED << 8)) {
+                speed_q8 = (MOUSE_ACCEL_MAX_SPEED << 8);
+            }
+        }
+        mouse_accel_count++;
 
         switch (direction) {
-            case 0: mouse_report.y -= speed; break; // Up
-            case 1: mouse_report.y += speed; break; // Down
-            case 2: mouse_report.x -= speed; break; // Left
-            case 3: mouse_report.x += speed; break; // Right
+            case 0: // Up
+                mouse_accel_accum_y += speed_q8;
+                while (mouse_accel_accum_y >= 0x100) {
+                    mouse_report.y -= 1;
+                    mouse_accel_accum_y -= 0x100;
+                }
+                break;
+            case 1: // Down
+                mouse_accel_accum_y += speed_q8;
+                while (mouse_accel_accum_y >= 0x100) {
+                    mouse_report.y += 1;
+                    mouse_accel_accum_y -= 0x100;
+                }
+                break;
+            case 2: // Left
+                mouse_accel_accum_x += speed_q8;
+                while (mouse_accel_accum_x >= 0x100) {
+                    mouse_report.x -= 1;
+                    mouse_accel_accum_x -= 0x100;
+                }
+                break;
+            case 3: // Right
+                mouse_accel_accum_x += speed_q8;
+                while (mouse_accel_accum_x >= 0x100) {
+                    mouse_report.x += 1;
+                    mouse_accel_accum_x -= 0x100;
+                }
+                break;
             case 4: mouse_report.wheel += 1; break; // Wheel Up
             case 5: mouse_report.wheel -= 1; break; // Wheel Down
         }
+    } else {
+        mouse_accel_count = 0;
+        mouse_accel_accum_x = 0;
+        mouse_accel_accum_y = 0;
     }
 }
 

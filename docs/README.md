@@ -20,6 +20,8 @@ the project.
 *   **[I²C Bus Speed](technical/i2c-bus-speed.md)**: How to configure the I²C bus for 800kHz operation.
 *   **[I/O Expander Optimizations](technical/io-expander-optimizations.md)**: Technical details on the MCP23018 communication efficiency.
 *   **[Scan Rate Calculation](technical/scan-rate.md)**: Explanation of the keyboard scan rate and how it is determined.
+*   **[Debouncing Strategies](technical/debouncing-strategies.md)**: Evaluation of Eager vs. Noise-adaptive debouncing tradeoffs.
+*   **[Fixed-Point Optimization Opportunities](technical/fixed-point-opportunities.md)**: Analysis of where fixed-point math can replace floating-point to improve performance.
 *   **[Performance Benchmarks](technical/performance-benchmarks.md)**: Benchmarking methodology and results.
 *   **[NKRO Implementation](technical/nkro-implementation.md)**: Details on the N-Key Rollover implementation.
 *   **[Testing Strategy](technical/testing-strategy.md)**: Overview of the unit and functional testing framework.

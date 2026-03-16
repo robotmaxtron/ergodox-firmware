@@ -43,7 +43,7 @@
 	extern bool    main_arg_was_pressed;
 	extern bool    main_arg_any_non_trans_key_pressed;
 	extern bool    main_arg_trans_key_pressed;
-	extern uint32_t main_ticks;
+	extern uint16_t main_ticks;
 
 	extern bool    leader_key_active;
 
@@ -57,6 +57,7 @@
 	uint8_t main_layers_push          (uint8_t layer, uint8_t sticky);
 	void    main_layers_pop_id        (uint8_t id);
 	void    main_layers_pop_top       (void);
+	void    main_layers_pop_all       (void);
 	uint8_t main_layers_get_offset_id (uint8_t id);
 
 

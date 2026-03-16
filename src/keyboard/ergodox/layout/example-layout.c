@@ -8,10 +8,10 @@
 #include <avr/pgmspace.h>
 #include "../../../lib/data-types/misc.h"
 #include "../../../lib/usb/usage-page/keyboard--short-names.h"
+#include "unified.h"
 #include "../../../lib/key-functions/public.h"
 #include "../matrix.h"
 #include "../layout.h"
-#include "unified.h"
 
 // ----------------------------------------------------------------------------
 // ----------------------------------------------------------------------------
@@ -23,7 +23,7 @@ const uint16_t PROGMEM _kb_layout[KB_LAYERS][KB_ROWS][KB_COLUMNS] = {
 0,
 // left hand
     K(_equal),     K(_1),         K(_2),      K(_3),      K(_4),    K(_5), K(_esc),
-    AS(_Q),        AS(_W),        AS(_E),     AS(_R),     AS(_T),   LP(1),
+    AS(_Q),        AS(_W),        AS(_E),     AS(_R),     AS(_T),   LP(1), 0,
     AS(_tab),      AS(_A),        AS(_S),     AS(_D),     AS(_F),   AS(_G),
     K(_shiftL),    AS(_Z),        AS(_X),     AS(_C),     AS(_V),   AS(_B), LP(1),
     K(_guiL),      K(_grave),     K(_backslash), K(_arrowL), K(_arrowR),

@@ -189,7 +189,7 @@ static const uint8_t PROGMEM _kb_mt_mod_table[] = {
 
 void kbfun_tap_hold(void) {
 	static uint32_t press_times[KB_ROWS][KB_COLUMNS];
-	static uint8_t active_hold_layers[KB_ROWS][KB_COLUMNS];
+	static uint8_t active_hold_ids[KB_ROWS][KB_COLUMNS];
 	
 	uint16_t keycode = kb_layout_get(LAYER, ROW, COL);
 	uint8_t type = (keycode >> 12) & 0xF;
@@ -199,9 +199,9 @@ void kbfun_tap_hold(void) {
 	if (IS_PRESSED) {
 		press_times[ROW][COL] = main_ticks;
 		
-		if (type == 1) { // Layer-Tap
-			active_hold_layers[ROW][COL] = main_layers_push(param, eStickyNone);
-		} else if (type == 2) { // Mod-Tap
+		if (type == 1) { // Layer-Tap (LT)
+			active_hold_ids[ROW][COL] = main_layers_push(param, eStickyNone);
+		} else if (type == 2) { // Mod-Tap (MT)
 			if (param < (sizeof(_kb_mt_mod_table)/sizeof(uint8_t))) {
 				uint8_t mod = pgm_read_byte(&_kb_mt_mod_table[param]);
 				_kbfun_press_release(true, mod);
@@ -211,8 +211,8 @@ void kbfun_tap_hold(void) {
 		uint32_t elapsed = main_ticks - press_times[ROW][COL];
 		
 		if (type == 1) { // Layer-Tap
-			main_layers_pop_id(active_hold_layers[ROW][COL]);
-			active_hold_layers[ROW][COL] = 0;
+			main_layers_pop_id(active_hold_ids[ROW][COL]);
+			active_hold_ids[ROW][COL] = 0;
 		} else if (type == 2) { // Mod-Tap
 			if (param < (sizeof(_kb_mt_mod_table)/sizeof(uint8_t))) {
 				uint8_t mod = pgm_read_byte(&_kb_mt_mod_table[param]);
@@ -224,7 +224,7 @@ void kbfun_tap_hold(void) {
 			// It was a tap - send the tap keycode
 			_kbfun_press_release(true, tap_kc);
 			usb_keyboard_send();
-			_delay_ms(2); // Reduced delay
+			_delay_ms(2);
 			_kbfun_press_release(false, tap_kc);
 			usb_keyboard_send();
 		}
@@ -273,34 +273,68 @@ void kbfun_save_default_layer(void) {
 
 void kbfun_layer_action(void) {
 	static uint8_t active_ids[KB_ROWS][KB_COLUMNS];
+	static uint8_t tap_counts[KB_ROWS][KB_COLUMNS];
+	static uint32_t last_press_times[KB_ROWS][KB_COLUMNS];
+
 	uint16_t keycode = kb_layout_get(LAYER, ROW, COL);
-	uint8_t type = (keycode >> 12) & 0xF;
-	uint8_t layer_to_act = (keycode >> 4) & 0xF;
+	uint8_t action = (keycode >> 8) & 0xF;
+	uint8_t layer_to_act = keycode & 0xFF;
 
 	if (IS_PRESSED) {
-		switch (type) {
-			case 3: // TO
+		switch (action) {
+			case 0: // TO
 				// Clear all active layers except the base
 				while (main_layers_peek(0) != 0) {
 					main_layers_pop_top();
 				}
 				active_ids[ROW][COL] = main_layers_push(layer_to_act, eStickyNone);
 				break;
-			case 4: // MO
+			case 1: // MO
 				active_ids[ROW][COL] = main_layers_push(layer_to_act, eStickyNone);
 				break;
-			case 5: // OSL
+			case 2: // OSL
 				active_ids[ROW][COL] = main_layers_push(layer_to_act, eStickyOnceUp);
+				break;
+			case 3: // TT
+				if (main_ticks - last_press_times[ROW][COL] < 500) {
+					tap_counts[ROW][COL]++;
+				} else {
+					tap_counts[ROW][COL] = 1;
+				}
+				last_press_times[ROW][COL] = main_ticks;
+
+				if (tap_counts[ROW][COL] >= 2) {
+					// Toggle - only if we haven't already pushed this layer
+					if (!active_ids[ROW][COL]) {
+						active_ids[ROW][COL] = main_layers_push(layer_to_act, eStickyNone);
+					}
+					tap_counts[ROW][COL] = 0; // Reset to 0 means it's now toggled
+				} else {
+					// Momentary
+					if (!active_ids[ROW][COL]) {
+						active_ids[ROW][COL] = main_layers_push(layer_to_act, eStickyNone);
+					}
+				}
 				break;
 		}
 	} else {
-		switch (type) {
-			case 4: // MO
+		switch (action) {
+			case 1: // MO
 				main_layers_pop_id(active_ids[ROW][COL]);
 				active_ids[ROW][COL] = 0;
 				break;
-			case 3: // TO
-			case 5: // OSL
+			case 3: // TT
+				if (tap_counts[ROW][COL] == 1) {
+					// It was a momentary hold, pop it
+					// but only if we didn't just transition to toggle
+					main_layers_pop_id(active_ids[ROW][COL]);
+					active_ids[ROW][COL] = 0;
+				}
+				// If tap_counts was 0 (toggled) or reset (wait for next press), 
+				// we leave it active or let it reset naturally.
+				break;
+			case 0: // TO
+			case 2: // OSL
 				// Release does nothing for TO/OSL
 				break;
 		}
@@ -410,13 +444,20 @@ void _leader_key_process(void) {
 #endif
 
 void kbfun_autoshift(void) {
-	static uint32_t press_times[KB_ROWS][KB_COLUMNS];
-	uint8_t keycode = kb_layout_get(LAYER, ROW, COL);
+	static uint32_t last_press_time;
+	static uint8_t last_row = 0xFF, last_col = 0xFF;
+
+	uint16_t key = kb_layout_get(LAYER, ROW, COL);
+	uint8_t keycode = key & 0xFF;
 
 	if (IS_PRESSED) {
-		press_times[ROW][COL] = main_ticks;
+		last_press_time = main_ticks;
+		last_row = ROW;
+		last_col = COL;
 	} else {
-		uint32_t elapsed = main_ticks - press_times[ROW][COL];
+		if (last_row != ROW || last_col != COL) return; // Safeguard
+
+		uint32_t elapsed = main_ticks - last_press_time;
 		if (elapsed >= AUTO_SHIFT_TIMEOUT) {
 			_kbfun_press_release(true, KEY_LeftShift);
 			_kbfun_press_release(true, keycode);

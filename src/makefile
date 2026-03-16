@@ -9,7 +9,7 @@
 # -----------------------------------------------------------------------------
 
 
-include makefile-options
+include Makefile-options
 
 # --- TARGET override for simulation
 ifeq ($(SIMULATION),1)
@@ -77,6 +77,7 @@ CFLAGS += -DMAKEFILE_KEYBOARD_LAYOUT='$(strip $(LAYOUT))'
 CFLAGS += -DMAKEFILE_DEBOUNCE_TIME='$(strip $(DEBOUNCE_TIME))'
 CFLAGS += -DMAKEFILE_TWI_FREQ='$(strip $(TWI_FREQ))'
 CFLAGS += -DMAKEFILE_LED_BRIGHTNESS='$(strip $(LED_BRIGHTNESS))'
+CFLAGS += -DMAKEFILE_DEBOUNCE_STRATEGY='$(strip $(DEBOUNCE_STRATEGY))'
 # . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 CFLAGS += -std=gnu17  # use C17 plus GCC extensions
 CFLAGS += -Os         # optimize for size

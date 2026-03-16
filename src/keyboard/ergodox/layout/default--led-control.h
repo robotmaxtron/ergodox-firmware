@@ -15,7 +15,7 @@
 
 	#ifndef kb_led_state_power_on
 	#define kb_led_state_power_on() do {				\
-			_kb_led_all_set_percent(MAKEFILE_LED_BRIGHTNESS/10); \
+			_kb_led_all_set_percent(MAKEFILE_LED_BRIGHTNESS/16); \
 			_kb_led_all_on();				\
 			} while(0)
 	#endif

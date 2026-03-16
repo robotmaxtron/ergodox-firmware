@@ -18,11 +18,11 @@ The bus speed is controlled by the `TWI_FREQ` variable in `src/makefile-options`
 
 #### Supported Speeds
 
-| Speed (Hz) | Mode | Notes |
-| :--- | :--- | :--- |
-| `100000` | Standard Mode | Maximum compatibility, slowest scan rate. |
-| `400000` | Fast Mode | **Default.** Optimal for most setups. |
-| `800000` | Overclocked | High performance. Requires short, high-quality cables. |
+| Speed (Hz) | Mode          | Notes                                                  |
+|:-----------|:--------------|:-------------------------------------------------------|
+| `100000`   | Standard Mode | Maximum compatibility, slowest scan rate.              |
+| `400000`   | Fast Mode     | **Default.** Optimal for most setups.                  |
+| `800000`   | Overclocked   | High performance. Requires short, high-quality cables. |
 
 #### Using 800kHz for Maximum Performance
 

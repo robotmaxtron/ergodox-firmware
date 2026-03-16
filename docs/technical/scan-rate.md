@@ -32,23 +32,33 @@ Several components contribute to the total scan time:
 
 2.  **Key Processing Loop:**
     *   The firmware iterates through all 84 keys (6 rows x 14 columns) to check for state changes.
-    *   **Unified Layout Optimization:** The firmware uses a 16-bit unified layout structure. Previously, the firmware 
-    required up to three separate matrix lookups (keycode, press function, and release function) per key per scan. 
-    The unified system reduces this to a **single lookup** (`kb_layout_get`), representing a **66% reduction** in layout 
-    lookup complexity.
+    *   **Unified Layout Optimization:** The firmware uses a 16-bit unified keycode architecture. In the legacy system, 
+    each key scan required up to three separate Flash lookups (`_kb_layout` for keycode, `_kb_layout_press` for 
+    the press function, and `_kb_layout_release` for the release function). 
+    *   The unified system encodes actions directly into the 16-bit keycode, reducing this to a **single lookup** 
+    (`kb_layout_get`). This represents a **66% reduction** in layout lookup overhead and a **66% reduction** in 
+    Flash storage required for the layout matrix.
     *   This consolidation significantly reduces Flash memory access (via `pgm_read_word`) and simplifies the 
     `main_exec_key` logic, contributing to a more stable and faster scan rate.
+    *   *Note: Older layouts are being progressively migrated to this unified format.*
 
 3.  **USB Reporting:**
     *   After processing the matrix, the firmware calls `usb_keyboard_send()` and `usb_extra_consumer_send()` to 
     transmit the report to the host computer.
 
-4.  **Eager Debouncing:**
-    *   The firmware uses an **Eager Debouncing** algorithm. When a key state change is detected, it is immediately 
-    reported to the host.
-    *   After the initial change, further changes for that specific key are ignored for a "cooldown" period.
-    *   This is controlled by the `DEBOUNCE_TIME` constant in `src/makefile-options` (default is **5ms**).
-    *   Unlike the previous global delay approach, this doesn't pause the entire scanning process.
+#### 4. Asymmetric Eager Debouncing
+
+The firmware uses an **Asymmetric Eager Debouncing** algorithm by default (`asym_eager_defer_pk`). 
+
+*   **Press Phase**: When a key press is detected, it is immediately reported to the host (0ms added latency).
+*   **Release Phase**: When a key release is detected, the firmware waits for a "cooldown" or stability period before 
+confirming the release.
+*   **Benefits**: This provides the lowest possible input lag for key presses while effectively filtering out 
+"chatter" (double-typing) that often occurs during the mechanical release of a switch.
+*   **Configuration**: This is controlled by the `DEBOUNCE_STRATEGY` and `DEBOUNCE_TIME` constants in 
+`src/Makefile-options` (default is **5ms**).
+*   **Architecture**: Unlike legacy global delay approaches, this per-key strategy doesn't pause the scanning process, 
+allowing the matrix to be scanned continuously.
 
 #### Theoretical Calculation
 
@@ -66,6 +76,10 @@ $$T_{loop} \approx 1\text{ms} + 0.5\text{ms} = 1.5\text{ms}$$
 The scan rate ($F_{scan}$) is the reciprocal of the total loop time:
 
 $$F_{scan} = \frac{1}{T_{loop}} \approx \frac{1}{0.0015\text{s}} \approx 666\text{Hz}$$
+
+*Note: In the `avr8js` simulation environment, scan rates typically measure around **146 Hz** due to more 
+conservative modeling of I2C bus timing and CPU overhead. These benchmarks are used for stability verification and 
+baseline performance tracking.*
 
 #### Summary
 

@@ -15,7 +15,7 @@
 # -----------------------------------------------------------------------------
 
 
-include src/makefile-options
+include src/Makefile-options
 
 # which layouts to compile (will override the variable in src/makefile-options)
 # --- default

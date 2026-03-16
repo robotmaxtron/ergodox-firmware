@@ -9,9 +9,10 @@ LAYOUT   := qwerty-kinesis-mod  # keyboard layout
 				# see "src/keyboard/*/layout" for what's
 				# available
 
-LED_BRIGHTNESS := 0.5  # a multiplier, with 1 being the max
+LED_BRIGHTNESS := 127  # a multiplier (0-255), with 255 being the max
 DEBOUNCE_TIME := 5  # in ms; see keyswitch spec for necessary value; 5ms should
 		    #   be good for cherry mx switches
+DEBOUNCE_STRATEGY := asym_eager_defer_pk  # available options: sym_eager_pk, asym_eager_defer_pk, sym_defer_g
 TWI_FREQ := 400000  # in Hz; 100000, 400000 (standard), or 800000 (optimized)
 
 
@@ -20,5 +21,5 @@ TARGET        := $(strip $(TARGET))
 KEYBOARD      := $(strip $(KEYBOARD))
 LAYOUT        := $(strip $(LAYOUT))
 DEBOUNCE_TIME := $(strip $(DEBOUNCE_TIME))
+DEBOUNCE_STRATEGY := $(strip $(DEBOUNCE_STRATEGY))
 TWI_FREQ      := $(strip $(TWI_FREQ))
-
